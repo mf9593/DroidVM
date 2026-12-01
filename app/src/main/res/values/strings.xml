@@ -1787,6 +1787,16 @@
     <string name="home_huge_acquire_done">Huge-page pool: %1$s available</string>
     <string name="home_huge_vm_running">A VM is running; stop it before changing the huge-page pool</string>
     <string name="home_huge_unavailable">The huge-page module is not loaded</string>
+    <string name="home_huge_pool_title">Set huge-page pool</string>
+    <string name="home_huge_pool_current">Available %1$s / target %2$s</string>
+    <string name="home_huge_pool_unloaded">The module is not loaded; Save &amp; enable will try to load it.</string>
+    <string name="home_huge_pool_size_hint">Pool size</string>
+    <string name="home_huge_pool_range">1–16 GB</string>
+    <string name="home_huge_pool_save">Save &amp; enable</string>
+    <string name="home_huge_pool_invalid">Enter a whole number from 1 to 16 GB</string>
+    <string name="home_huge_pool_saved">Pool saved and enabled</string>
+    <string name="home_huge_pool_failed">Failed: %1$s</string>
+    <string name="home_huge_pool_applying">Applying…</string>
     <string name="home_huge_release_confirm_title">Release the huge-page pool?</string>
     <string name="home_huge_release_confirm_msg">This returns about %1$s of 2 MB pages to the system. You will need to acquire them again (or reboot) before starting the next VM.</string>
 </resources>

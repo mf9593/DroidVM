@@ -1728,6 +1728,16 @@
     <string name="home_huge_acquire_done">大页池当前可用 %1$s</string>
     <string name="home_huge_vm_running">VM 正在运行，请先停止 VM 再修改大页池</string>
     <string name="home_huge_unavailable">大页模块未加载</string>
+    <string name="home_huge_pool_title">设置大页池</string>
+    <string name="home_huge_pool_current">可用 %1$s / 目标 %2$s</string>
+    <string name="home_huge_pool_unloaded">模块未加载；点「保存并启用」会尝试加载。</string>
+    <string name="home_huge_pool_size_hint">大页池大小</string>
+    <string name="home_huge_pool_range">1–16 GB</string>
+    <string name="home_huge_pool_save">保存并启用</string>
+    <string name="home_huge_pool_invalid">请输入 1–16 的整数 GB</string>
+    <string name="home_huge_pool_saved">大页池已保存并启用</string>
+    <string name="home_huge_pool_failed">失败：%1$s</string>
+    <string name="home_huge_pool_applying">正在应用…</string>
     <string name="home_huge_release_confirm_title">释放大页池？</string>
     <string name="home_huge_release_confirm_msg">会把约 %1$s 的 2 MB 大页还给系统；下次启动 VM 前需要重新获取（或重启）。</string>
 </resources>

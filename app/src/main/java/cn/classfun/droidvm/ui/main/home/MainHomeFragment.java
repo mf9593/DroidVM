@@ -17,6 +17,7 @@ import android.os.SystemClock;
 import android.util.TypedValue;
 import android.view.MenuItem;
 import android.view.View;
+import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -24,12 +25,14 @@ import android.widget.Toast;
 import androidx.annotation.MenuRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.ContextCompat;
 
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.textfield.TextInputLayout;
 
 import org.json.JSONObject;
 
@@ -51,6 +54,7 @@ import cn.classfun.droidvm.lib.ui.UIContext;
 import cn.classfun.droidvm.lib.utils.ImageUtils;
 import cn.classfun.droidvm.lib.utils.MemoryUtils;
 import cn.classfun.droidvm.lib.utils.RunUtils;
+import cn.classfun.droidvm.ui.hugepage.HugePageHomeBridge;
 import cn.classfun.droidvm.ui.main.base.MainBaseFragment;
 import cn.classfun.droidvm.ui.main.settings.MainSettingsFragment;
 import cn.classfun.droidvm.ui.update.UpdateDialog;
@@ -141,7 +145,7 @@ public final class MainHomeFragment extends MainBaseFragment
         btnReleaseHuge = view.findViewById(R.id.btn_release_huge);
         btnAcquireHuge = view.findViewById(R.id.btn_acquire_huge);
         btnReleaseHuge.setOnClickListener(v -> confirmReleaseHuge());
-        btnAcquireHuge.setOnClickListener(v -> acquireHuge());
+        btnAcquireHuge.setOnClickListener(v -> showHugePoolDialog());
         defaultRuntimeColor = tvRootStatus.getCurrentTextColor();
         tvUpdateMessage = view.findViewById(R.id.tv_update_message);
         cardUpdate = view.findViewById(R.id.card_update);
@@ -425,9 +429,11 @@ public final class MainHomeFragment extends MainBaseFragment
         tvHugeStatus.setTextColor(hugeColor);
         ivHugeStatus.setImageTintList(ColorStateList.valueOf(hugeColor));
 
-        boolean hugeReady = data.hugeAvailPages >= 0 && data.vmRunning == 0 && !hugeBusy;
-        btnReleaseHuge.setEnabled(hugeReady);
-        btnAcquireHuge.setEnabled(hugeReady);
+        boolean hugeIdle = data.vmRunning == 0 && !hugeBusy;
+        // Acquire doubles as "set target and enable the module", so it stays usable while
+        // the module is absent. Release only makes sense once the module is loaded.
+        btnReleaseHuge.setEnabled(data.hugeAvailPages >= 0 && hugeIdle);
+        btnAcquireHuge.setEnabled(hugeIdle);
     }
 
     public void updateSummaryView() {
@@ -493,18 +499,82 @@ public final class MainHomeFragment extends MainBaseFragment
             .show();
     }
 
-    private void acquireHuge() {
+    /**
+     * The home action now mirrors the settings page's Save + Enable instead of writing a
+     * fixed 2048-page target: the user picks the size, the target is persisted, the module
+     * is loaded when absent, and one fill runs if the loaded pool is still short.
+     */
+    private void showHugePoolDialog() {
         if (hugeBusy) return;
         var ctx = requireContext();
         if (data.vmRunning > 0) {
             Toast.makeText(ctx, R.string.home_huge_vm_running, Toast.LENGTH_LONG).show();
             return;
         }
+        var view = getLayoutInflater().inflate(R.layout.dialog_huge_pool_size, null);
+        var til = (TextInputLayout) view.findViewById(R.id.til_pool_size);
+        var input = (EditText) view.findViewById(R.id.et_pool_size);
+        var current = (TextView) view.findViewById(R.id.tv_pool_current);
         if (data.hugeAvailPages < 0) {
-            Toast.makeText(ctx, R.string.home_huge_unavailable, Toast.LENGTH_LONG).show();
-            return;
+            current.setText(R.string.home_huge_pool_unloaded);
+        } else {
+            current.setText(getString(R.string.home_huge_pool_current,
+                MemoryUtils.formatGb(Math.max(0, data.hugeAvailPages) * 2),
+                MemoryUtils.formatGb(Math.max(0, data.hugeWantPages) * 2)));
         }
-        runHugeAction(false);
+        long currentGb = data.hugeWantPages > 0
+            ? Math.round(data.hugeWantPages / 512.0) : 4;
+        currentGb = Math.max(1, Math.min(16, currentGb));
+        input.setText(String.valueOf(currentGb));
+        var dialog = new MaterialAlertDialogBuilder(ctx)
+            .setTitle(R.string.home_huge_pool_title)
+            .setView(view)
+            .setPositiveButton(R.string.home_huge_pool_save, null)
+            .setNegativeButton(android.R.string.cancel, null)
+            .create();
+        dialog.setOnShowListener(ignored -> dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+            .setOnClickListener(v -> {
+                int gb;
+                try {
+                    var text = input.getText();
+                    gb = Integer.parseInt(text == null ? "" : text.toString().trim());
+                } catch (Exception e) {
+                    gb = -1;
+                }
+                if (gb < 1 || gb > 16) {
+                    til.setError(getString(R.string.home_huge_pool_invalid));
+                    return;
+                }
+                til.setError(null);
+                dialog.dismiss();
+                applyHugePool(gb * 512L);
+            }));
+        dialog.show();
+    }
+
+    private void applyHugePool(long pages) {
+        if (hugeBusy) return;
+        hugeBusy = true;
+        var ctx = requireContext();
+        btnReleaseHuge.setEnabled(false);
+        btnAcquireHuge.setEnabled(false);
+        Toast.makeText(ctx, R.string.home_huge_pool_applying, Toast.LENGTH_SHORT).show();
+        runOnPool(() -> {
+            var error = HugePageHomeBridge.saveAndEnable(pages);
+            hugeCheckedAt = 0;
+            loadHugePageStatus();
+            mainHandler.post(() -> {
+                if (!isAdded()) return;
+                hugeBusy = false;
+                data.hugeAvailPages = hugeAvailPages;
+                data.hugeWantPages = hugeWantPages;
+                updateSummaryView();
+                Toast.makeText(requireContext(),
+                    error == null ? getString(R.string.home_huge_pool_saved)
+                        : getString(R.string.home_huge_pool_failed, error),
+                    Toast.LENGTH_LONG).show();
+            });
+        });
     }
 
     /**
