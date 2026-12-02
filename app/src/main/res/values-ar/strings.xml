@@ -145,6 +145,9 @@
     <plurals name="vm_info_disks_value">
         <item quantity="zero">ولا قرص</item>
         <item quantity="one">قرص واحد (%1$d)</item>
+        <item quantity="two">قرصان (%1$d)</item>
+        <item quantity="few">%1$d أقراص</item>
+        <item quantity="many">%1$d قرصًا</item>
         <item quantity="other">%1$d قرص</item>
     </plurals>
     <string name="vm_info_disks_none">لا يوجد</string>

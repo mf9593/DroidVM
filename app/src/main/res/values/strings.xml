@@ -94,8 +94,6 @@
     <string name="home_card_wizard_title">Create Wizard</string>
     <string name="home_card_import_title">Import VM</string>
     <string name="home_card_sysinfo_kernel">Kernel Version</string>
-    <string name="home_card_mem_hint">VM start needs \u2265 3.5 GB</string>
-    <string name="home_card_mem_hint_low">Low. VM start may fail</string>
     <string name="home_release_memory">Free memory</string>
     <string name="home_release_running">Freeing\u2026</string>
     <string name="home_release_done">Freed %1$s \u00b7 %2$s available</string>
@@ -105,7 +103,6 @@
     <string name="home_release_force_stop">Force stop</string>
     <string name="home_release_deep_done">Stopped %1$d apps \u00b7 %2$s available</string>
     <string name="home_release_app_item">%1$s \u00b7 %2$s</string>
-    <string name="home_card_sysinfo_mem">Available Memory</string>
     <string name="home_card_sysinfo_soc">SoC Model</string>
     <string name="home_card_help_title">Help &amp; Documentation</string>
     <string name="home_card_feedback_title">Report Issue</string>

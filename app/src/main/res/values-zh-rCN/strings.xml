@@ -93,8 +93,6 @@
     <string name="home_card_wizard_title">创建向导</string>
     <string name="home_card_import_title">导入虚拟机</string>
     <string name="home_card_sysinfo_kernel">内核版本</string>
-    <string name="home_card_mem_hint">\u542f\u52a8 VM \u5efa\u8bae \u2265 3.5 GB</string>
-    <string name="home_card_mem_hint_low">\u504f\u4f4e\uff0c\u542f\u52a8 VM \u53ef\u80fd\u5931\u8d25</string>
     <string name="home_release_memory">\u91ca\u653e\u5185\u5b58</string>
     <string name="home_release_running">\u6b63\u5728\u91ca\u653e\u2026</string>
     <string name="home_release_done">\u5df2\u91ca\u653e %1$s \u00b7 \u5f53\u524d\u53ef\u7528 %2$s</string>
@@ -104,7 +102,6 @@
     <string name="home_release_force_stop">\u5f3a\u5236\u505c\u6b62</string>
     <string name="home_release_deep_done">\u5df2\u505c\u6b62 %1$d \u4e2a\u5e94\u7528 \u00b7 \u5f53\u524d\u53ef\u7528 %2$s</string>
     <string name="home_release_app_item">%1$s \u00b7 %2$s</string>
-    <string name="home_card_sysinfo_mem">可用内存</string>
     <string name="home_card_sysinfo_soc">SoC 型号</string>
     <string name="home_card_help_title">帮助与文档</string>
     <string name="home_card_feedback_title">反馈问题</string>

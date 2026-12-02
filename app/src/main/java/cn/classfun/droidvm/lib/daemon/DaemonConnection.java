@@ -8,6 +8,7 @@ import static cn.classfun.droidvm.lib.daemon.Protocol.IPC_REQUEST_TIMEOUT_MS;
 import static cn.classfun.droidvm.lib.utils.StringUtils.fmt;
 import static cn.classfun.droidvm.lib.utils.ThreadUtils.threadSleep;
 
+import android.os.Looper;
 import android.util.Log;
 
 import androidx.annotation.NonNull;
@@ -110,6 +111,14 @@ public final class DaemonConnection {
     }
 
     public JSONObject request(JSONObject req) throws IOException, JSONException {
+        // Never block the UI thread waiting for a reconnect; direct UI callers should fail
+        // fast and show their own error. The asynchronous import runs on the pool executor.
+        if (Looper.myLooper() == Looper.getMainLooper()) {
+            var current = client;
+            if (current == null || !current.isConnected())
+                throw new IOException("Not connected to daemon");
+            return current.request(req);
+        }
         // The daemon is in-process and its connection loop is asynchronous; callers such as
         // the VM-package import can fire before the first authentication finishes. Wait for
         // that handshake instead of failing the whole import with "Not connected to daemon".
