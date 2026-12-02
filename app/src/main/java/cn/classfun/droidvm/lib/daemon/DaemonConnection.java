@@ -110,9 +110,30 @@ public final class DaemonConnection {
     }
 
     public JSONObject request(JSONObject req) throws IOException, JSONException {
-        if (client == null || !client.isConnected())
+        // The daemon is in-process and its connection loop is asynchronous; callers such as
+        // the VM-package import can fire before the first authentication finishes. Wait for
+        // that handshake instead of failing the whole import with "Not connected to daemon".
+        if (!running) connect();
+        if (!waitForConnection(10_000))
             throw new IOException("Not connected to daemon");
         return client.request(req);
+    }
+
+    private boolean waitForConnection(long timeoutMs) {
+        long deadline = System.currentTimeMillis() + timeoutMs;
+        while (System.currentTimeMillis() < deadline) {
+            var current = client;
+            if (current != null && current.isConnected()) return true;
+            if (!running) connect();
+            try {
+                Thread.sleep(100);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                return false;
+            }
+        }
+        var current = client;
+        return current != null && current.isConnected();
     }
 
     private boolean authenticate(@NonNull DaemonClient client) {
@@ -165,8 +186,11 @@ public final class DaemonConnection {
     private void waitForPortFile() {
         if (!running) return;
         var file = new File(getPortFile());
-        // Delete stale port file so we don't connect to a dead daemon
-        if (file.exists()) {
+        // Only delete a stale port file. The in-process daemon owns the current file;
+        // deleting it here (on a reconnect) leaves the client waiting for a new port
+        // that the already-running server will never write, which surfaced as
+        // "Not connected to daemon" during VM import.
+        if (file.exists() && !Daemon.isRunningInProcess()) {
             Daemon.debugLog("waitForPortFile: deleting stale port file");
             file.delete();
             threadSleep(200);
