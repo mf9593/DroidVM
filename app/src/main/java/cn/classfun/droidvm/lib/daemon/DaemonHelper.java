@@ -9,6 +9,7 @@ import static java.lang.Integer.parseInt;
 import static cn.classfun.droidvm.lib.Constants.DATA_DIR;
 import static cn.classfun.droidvm.lib.utils.AssetUtils.getAssetBinaryPath;
 import static cn.classfun.droidvm.lib.utils.FileUtils.findExecute;
+import static cn.classfun.droidvm.lib.utils.FileUtils.readFile;
 import static cn.classfun.droidvm.lib.utils.FileUtils.shellReadFile;
 import static cn.classfun.droidvm.lib.utils.ProcessUtils.SIGINT;
 import static cn.classfun.droidvm.lib.utils.ProcessUtils.isPidExists;
@@ -65,8 +66,23 @@ public final class DaemonHelper {
         return pathJoin(DATA_DIR, "run", "droidvmd-port.txt");
     }
 
+    /**
+     * The daemon's run/ files live in the app's own data directory. Read them directly
+     * first: the app uid owns them, so this works even when temporary root has expired
+     * and the shell {@code su} fallback is unavailable. Only fall back to the root shell
+     * for files the app cannot read itself (e.g. a standalone root daemon's /proc entry).
+     */
+    @NonNull
+    private static String readDaemonFile(@NonNull String path) {
+        try {
+            return readFile(path);
+        } catch (Exception ignored) {
+            return shellReadFile(path);
+        }
+    }
+
     public static int readPort() {
-        var portStr = shellReadFile(getPortFile()).trim();
+        var portStr = readDaemonFile(getPortFile()).trim();
         if (portStr.isEmpty())
             throw new IllegalStateException("Port file is empty");
         var port = parseInt(portStr);
@@ -82,17 +98,17 @@ public final class DaemonHelper {
 
     public static int readPid() {
         try {
-            var pid = parseInt(shellReadFile(getPidFile()).trim());
+            var pid = parseInt(readDaemonFile(getPidFile()).trim());
             if (isPidExists(pid)) {
                 try {
-                    var comm = shellReadFile(fmt("/proc/%d/comm", pid)).trim();
+                    var comm = readDaemonFile(fmt("/proc/%d/comm", pid)).trim();
                     if (comm.equals("droidvmd")) return pid;
                     Log.i(TAG, fmt("proctitle mismatch: %s", comm));
                 } catch (Exception e) {
                     Log.w(TAG, "Failed to read proctitle", e);
                 }
                 try {
-                    var comm = shellReadFile(fmt("/proc/%d/cmdline", pid));
+                    var comm = readDaemonFile(fmt("/proc/%d/cmdline", pid));
                     if (comm.contains(Daemon.class.getName())) return pid;
                     Log.i(TAG, fmt("cmdline mismatch: %s", comm.replace('\0', ' ')));
                 } catch (Exception e) {
@@ -112,7 +128,7 @@ public final class DaemonHelper {
     @Nullable
     public static String readToken() {
         try {
-            var token = shellReadFile(getTokenFile()).trim();
+            var token = readDaemonFile(getTokenFile()).trim();
             if (token.length() == 32) return token;
             Log.w(TAG, "Token file has invalid length");
             return null;
