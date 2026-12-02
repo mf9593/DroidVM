@@ -68,6 +68,23 @@ public final class StringUtils {
         return null;
     }
 
+    /**
+     * Existence check for a path the app can normally reach itself. The root-shell
+     * fallback is only needed for root-only locations; making the direct check first
+     * is what keeps SAF path resolution working after temporary root expires.
+     */
+    private static boolean pathExists(@NonNull String path) {
+        try {
+            if (new File(path).exists()) return true;
+        } catch (Exception ignored) {
+        }
+        try {
+            return shellCheckExists(path);
+        } catch (Exception ignored) {
+            return false;
+        }
+    }
+
     @Nullable
     private static String parseTreePath(@Nullable String content, @Nullable String tag) {
         var extStorage = externalPath();
@@ -76,15 +93,15 @@ public final class StringUtils {
             if (!content.startsWith(tag)) return null;
             content = content.substring(tag.length());
         }
-        if (shellCheckExists(content)) return content;
+        if (pathExists(content)) return content;
         var real = pathJoin(extStorage, content);
-        if (shellCheckExists(real)) return real;
+        if (pathExists(real)) return real;
         int slash = content.indexOf("/document/");
         if (slash >= 0) {
             content = content.substring(0, slash);
-            if (shellCheckExists(content)) return content;
+            if (pathExists(content)) return content;
             real = pathJoin(extStorage, content);
-            if (shellCheckExists(real)) return real;
+            if (pathExists(real)) return real;
         }
         return null;
     }
@@ -101,7 +118,7 @@ public final class StringUtils {
             var fdp = fmt("/proc/self/fd/%d", pfd.getFd());
             var path = Os.readlink(fdp);
             if (
-                shellCheckExists(path) &&
+                pathExists(path) &&
                 path.startsWith("/") &&
                 !path.endsWith(" (deleted)")
             ) return path;
@@ -113,7 +130,7 @@ public final class StringUtils {
         String part;
         try {
             var real = getRealPathFromURI(ctx, uri);
-            if (real != null && shellCheckExists(real)) return real;
+            if (real != null && pathExists(real)) return real;
         } catch (Exception ignored) {
         }
         try {
