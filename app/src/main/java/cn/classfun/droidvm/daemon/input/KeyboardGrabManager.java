@@ -3,6 +3,8 @@
 // Additional permissions apply; see ADDITIONAL-PERMISSIONS in the repository root.
 package cn.classfun.droidvm.daemon.input;
 
+import java.util.Locale;
+
 import static cn.classfun.droidvm.lib.Constants.DATA_DIR;
 import static cn.classfun.droidvm.lib.utils.StringUtils.fmt;
 import static cn.classfun.droidvm.lib.utils.StringUtils.pathJoin;
@@ -327,7 +329,7 @@ public final class KeyboardGrabManager {
                 grabMissingLocked();
                 return;
             }
-            var reason = fmt("VM %s is %s", vm.getName(), state.name().toLowerCase());
+            var reason = fmt("VM %s is %s", vm.getName(), state.name().toLowerCase(Locale.ROOT));
             if (armed.token != null) {
                 // A console is still in front of a guest that will very likely be back (a reboot
                 // is a stop and a start): the keys go to Android meanwhile, and the console stays

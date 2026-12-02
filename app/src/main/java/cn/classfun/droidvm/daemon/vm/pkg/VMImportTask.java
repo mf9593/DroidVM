@@ -3,6 +3,8 @@
 // Additional permissions apply; see ADDITIONAL-PERMISSIONS in the repository root.
 package cn.classfun.droidvm.daemon.vm.pkg;
 
+import java.util.Locale;
+
 import static cn.classfun.droidvm.daemon.vm.pkg.VMImportUtils.remapBootPaths;
 import static cn.classfun.droidvm.daemon.vm.pkg.VMImportUtils.remapDiskPaths;
 import static cn.classfun.droidvm.daemon.vm.pkg.VMImportUtils.uniqueFile;
@@ -463,7 +465,7 @@ public final class VMImportTask {
             var data = item.toJson();
             data.put("event", "vm_import_status");
             data.put("task_id", taskId.toString());
-            data.put("phase", phase.name().toLowerCase());
+            data.put("phase", phase.name().toLowerCase(Locale.ROOT));
             if (volumeTotal > 0) data.put("volume_total", volumeTotal);
             var ev = new JSONObject();
             ev.put("type", "event");

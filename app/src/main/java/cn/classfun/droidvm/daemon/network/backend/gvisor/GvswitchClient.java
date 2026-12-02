@@ -3,6 +3,8 @@
 // Additional permissions apply; see ADDITIONAL-PERMISSIONS in the repository root.
 package cn.classfun.droidvm.daemon.network.backend.gvisor;
 
+import java.util.Locale;
+
 import static cn.classfun.droidvm.lib.utils.StringUtils.fmt;
 
 import android.net.LocalSocket;
@@ -126,7 +128,7 @@ public final class GvswitchClient {
         for (int i = 1; i < lines.length; i++) {
             var idx = lines[i].indexOf(':');
             if (idx < 0) continue;
-            var name = lines[i].substring(0, idx).trim().toLowerCase();
+            var name = lines[i].substring(0, idx).trim().toLowerCase(Locale.ROOT);
             var value = lines[i].substring(idx + 1).trim();
             if (name.equals("content-length")) {
                 try {
@@ -134,7 +136,7 @@ public final class GvswitchClient {
                 } catch (NumberFormatException ignored) {
                 }
             } else if (name.equals("transfer-encoding")
-                && value.toLowerCase().contains("chunked")) {
+                && value.toLowerCase(Locale.ROOT).contains("chunked")) {
                 chunked = true;
             }
         }

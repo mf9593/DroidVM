@@ -3,6 +3,8 @@
 // Additional permissions apply; see ADDITIONAL-PERMISSIONS in the repository root.
 package cn.classfun.droidvm.lib.store.vm;
 
+import java.util.Locale;
+
 import androidx.annotation.StringRes;
 
 import cn.classfun.droidvm.R;
@@ -24,7 +26,7 @@ public enum DisplayExporter implements StringEnum {
     // Declaration order is the picker's row order: EnumPicker.autoItems() walks
     // getEnumConstants() and appends, with no comparator anywhere. So the two exporters lead and
     // the sink comes last. Reordering is safe because nothing here is ordinal-shaped -- the
-    // stored value is name().toLowerCase(), nothing in the tree reads ordinal() or getValue() on
+    // stored value is name().toLowerCase(Locale.ROOT), nothing in the tree reads ordinal() or getValue() on
     // this enum, and the picker's initial selection is set by configure(cls, value) rather than
     // by which constant happens to be first.
     NATIVE(1, "native", R.string.create_vm_screen_exporter_native),

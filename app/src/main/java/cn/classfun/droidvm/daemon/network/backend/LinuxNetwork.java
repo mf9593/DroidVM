@@ -3,6 +3,8 @@
 // Additional permissions apply; see ADDITIONAL-PERMISSIONS in the repository root.
 package cn.classfun.droidvm.daemon.network.backend;
 
+import java.util.Locale;
+
 import static cn.classfun.droidvm.lib.utils.RunUtils.run;
 import static cn.classfun.droidvm.lib.utils.StringUtils.fmt;
 
@@ -251,7 +253,7 @@ public final class LinuxNetwork extends BackendBase {
             try {
                 var br = new JSONObject();
                 br.put("name", name);
-                br.put("state", r.optString("operstate", "UNKNOWN").toUpperCase());
+                br.put("state", r.optString("operstate", "UNKNOWN").toUpperCase(Locale.ROOT));
                 br.put("mtu", r.optInt("mtu", 1500));
                 br.put("interfaces", listBridgeInterfaces(name));
                 bridges.put(br);
@@ -288,7 +290,7 @@ public final class LinuxNetwork extends BackendBase {
             try {
                 var obj = new JSONObject();
                 obj.put("name", name);
-                obj.put("state", r.optString("operstate", "UNKNOWN").toUpperCase());
+                obj.put("state", r.optString("operstate", "UNKNOWN").toUpperCase(Locale.ROOT));
                 obj.put("master", r.optString("master", ""));
                 iface.put(obj);
             } catch (JSONException e) {

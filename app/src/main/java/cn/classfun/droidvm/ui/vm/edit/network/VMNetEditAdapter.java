@@ -3,6 +3,8 @@
 // Additional permissions apply; see ADDITIONAL-PERMISSIONS in the repository root.
 package cn.classfun.droidvm.ui.vm.edit.network;
 
+import java.util.Locale;
+
 import static android.view.View.GONE;
 import static android.view.View.VISIBLE;
 import static cn.classfun.droidvm.lib.utils.NetUtils.generateRandomMac;
@@ -384,7 +386,7 @@ public final class VMNetEditAdapter extends CardItemAdapter<VMNetEditViewHolder>
             String spec = trimmed;
             var parts = trimmed.split("\\s+", 2);
             if (parts.length == 2) {
-                var first = parts[0].toLowerCase();
+                var first = parts[0].toLowerCase(Locale.ROOT);
                 if (first.equals("tcp") || first.equals("udp")) {
                     proto = first;
                     spec = parts[1].trim();

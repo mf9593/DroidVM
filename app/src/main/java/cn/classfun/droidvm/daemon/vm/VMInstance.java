@@ -3,6 +3,8 @@
 // Additional permissions apply; see ADDITIONAL-PERMISSIONS in the repository root.
 package cn.classfun.droidvm.daemon.vm;
 
+import java.util.Locale;
+
 import static java.util.Objects.requireNonNull;
 import static cn.classfun.droidvm.lib.store.enums.Enums.optEnum;
 import static cn.classfun.droidvm.lib.utils.NetUtils.generateRandomAvailablePort;
@@ -93,7 +95,7 @@ public final class VMInstance extends VMConfig {
     public BackendBase getBackend() {
         if (this.backend == null) {
             VMBackend backend = optEnum(this.item, "backend", VMBackend.DEFAULT);
-            this.backend = BackendBase.find(backend.name().toLowerCase());
+            this.backend = BackendBase.find(backend.name().toLowerCase(Locale.ROOT));
             if (this.backend == null) throw new RuntimeException(fmt(
                 "Backend %s not found for VM %s",
                 backend.name(), getName()
@@ -172,7 +174,7 @@ public final class VMInstance extends VMConfig {
             var data = new JSONObject();
             data.put("vm_id", getId().toString());
             data.put("vm_name", getName());
-            data.put("state", state.name().toLowerCase());
+            data.put("state", state.name().toLowerCase(Locale.ROOT));
             data.put("event", event);
             if (event.equals("exited")) {
                 data.put("exit_code", exitCode);

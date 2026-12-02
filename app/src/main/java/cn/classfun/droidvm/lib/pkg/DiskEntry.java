@@ -3,6 +3,8 @@
 // Additional permissions apply; see ADDITIONAL-PERMISSIONS in the repository root.
 package cn.classfun.droidvm.lib.pkg;
 
+import java.util.Locale;
+
 import static cn.classfun.droidvm.lib.store.enums.Enums.optEnum;
 
 import androidx.annotation.NonNull;
@@ -60,7 +62,7 @@ public final class DiskEntry implements JSONSerialize, ManifestFeature.Carrier {
         } else {
             o.put("name", name);
         }
-        o.put("format", format.name().toLowerCase());
+        o.put("format", format.name().toLowerCase(Locale.ROOT));
         o.put("size", size);
         o.put("archive_path", archivePath);
         o.put("attached", attached);

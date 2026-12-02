@@ -3,6 +3,8 @@
 // Additional permissions apply; see ADDITIONAL-PERMISSIONS in the repository root.
 package cn.classfun.droidvm.daemon.vm.backend;
 
+import java.util.Locale;
+
 import static android.net.LocalSocketAddress.Namespace.FILESYSTEM;
 import static java.nio.charset.StandardCharsets.UTF_8;
 import static cn.classfun.droidvm.lib.Constants.DATA_DIR;
@@ -413,7 +415,7 @@ public final class CrosvmBackendInstance extends VMBackendInstance {
         args.add(String.valueOf(Math.max(item.optLong("cpu_count", 1), 1)));
         buildCpuPlacementCommand(args);
         var hyp = item.optString("hypervisor", "auto");
-        var hypervisor = VMHypervisor.valueOf(hyp.toUpperCase());
+        var hypervisor = VMHypervisor.valueOf(hyp.toUpperCase(Locale.ROOT));
         hypervisor = VMHypervisor.resolveConfigured(VMBackend.CROSVM, hypervisor);
         if (hypervisor == null) throw new RuntimeException("No supported hypervisor found for CROSVM backend");
         args.add("--hypervisor");
@@ -827,7 +829,7 @@ public final class CrosvmBackendInstance extends VMBackendInstance {
             var arg = new StringBuilder(fmt(
                 "%s:%s:type=fs:cache=%s:timeout=%d:writeback=%s:posix_acl=%s",
                 path, tag,
-                cache.name().toLowerCase(),
+                cache.name().toLowerCase(Locale.ROOT),
                 dir.optLong("timeout", 5),
                 dir.optBoolean("writeback", false),
                 dir.optBoolean("posix_acl", true)
@@ -864,7 +866,7 @@ public final class CrosvmBackendInstance extends VMBackendInstance {
     // Gunyah-only GPU behavior such as gunyah-pvm.
     private boolean isGunyahHypervisor() {
         var hyp = config.item.optString("hypervisor", "auto");
-        var hypervisor = VMHypervisor.valueOf(hyp.toUpperCase());
+        var hypervisor = VMHypervisor.valueOf(hyp.toUpperCase(Locale.ROOT));
         hypervisor = VMHypervisor.resolveConfigured(VMBackend.CROSVM, hypervisor);
         return hypervisor == VMHypervisor.GUNYAH;
     }
@@ -1601,7 +1603,7 @@ public final class CrosvmBackendInstance extends VMBackendInstance {
         // Shared by every endpoint on the card, because they describe the device's queues rather
         // than any one endpoint: one underrun policy, one buffer depth. Separate cards keep their
         // own.
-        cfg.append(fmt(",underrun=%s", peripheral.getUnderrun().name().toLowerCase()));
+        cfg.append(fmt(",underrun=%s", peripheral.getUnderrun().name().toLowerCase(Locale.ROOT)));
         // The latency knob. crosvm publishes it in the device's vendor config block; a driver
         // that does not read the block keeps its own default, which is why this can be a hint.
         cfg.append(fmt(",guest_outstanding_packets=%d", peripheral.getBuffer().getPackets()));

@@ -3,6 +3,8 @@
 // Additional permissions apply; see ADDITIONAL-PERMISSIONS in the repository root.
 package cn.classfun.droidvm.ui.setup.step;
 
+import java.util.Locale;
+
 import static cn.classfun.droidvm.lib.utils.StringUtils.fmt;
 import static cn.classfun.droidvm.lib.utils.ThreadUtils.runOnPool;
 import static cn.classfun.droidvm.lib.utils.ThreadUtils.threadSleep;
@@ -72,7 +74,7 @@ public final class VirtualizationStepFragment extends BaseCheckStepFragment {
             appendStatusIcon(detail, ctx, supported);
             Log.i(TAG, fmt(
                 "%s: %s",
-                hyp.name().toLowerCase(),
+                hyp.name().toLowerCase(Locale.ROOT),
                 supported
             ));
             if (supported) success = true;

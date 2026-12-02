@@ -3,6 +3,8 @@
 // Additional permissions apply; see ADDITIONAL-PERMISSIONS in the repository root.
 package cn.classfun.droidvm.ui.disk.create;
 
+import java.util.Locale;
+
 import static android.view.View.GONE;
 import static android.view.View.VISIBLE;
 import static cn.classfun.droidvm.lib.store.disk.DiskConfig.supportsCompress;
@@ -293,11 +295,11 @@ public final class DiskCreateActivity extends AppCompatActivity {
             var preallocate = switchPreallocate.isChecked() && supportsPreallocate(format);
             var obj = new JSONObject();
             obj.put("action", "create");
-            obj.put("format", format.name().toLowerCase());
+            obj.put("format", format.name().toLowerCase(Locale.ROOT));
             obj.put("size", String.valueOf(sizeBytes));
             obj.put("preallocate", preallocate);
             if (supportsCompress(format))
-                obj.put("compress", compress.name().toLowerCase());
+                obj.put("compress", compress.name().toLowerCase(Locale.ROOT));
             if (backingId != null) {
                 obj.put("backing_id", backingId.toString());
             } else if (!backing.isEmpty() && format == DiskFormat.QCOW2)

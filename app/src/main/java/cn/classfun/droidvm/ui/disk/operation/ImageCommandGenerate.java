@@ -3,6 +3,8 @@
 // Additional permissions apply; see ADDITIONAL-PERMISSIONS in the repository root.
 package cn.classfun.droidvm.ui.disk.operation;
 
+import java.util.Locale;
+
 import static cn.classfun.droidvm.lib.utils.AssetUtils.getPrebuiltBinaryPath;
 import static cn.classfun.droidvm.lib.utils.ImageUtils.getImageInfo;
 import static cn.classfun.droidvm.lib.utils.RunUtils.escapedString;
@@ -245,7 +247,7 @@ public final class ImageCommandGenerate {
             throw new RuntimeException("Backing path must be absolute");
         if (!task.getString("format").equalsIgnoreCase("qcow2"))
             throw new RuntimeException("Only qcow2 format supports backing files");
-        var backingFormat = DiskFormat.fromFilename(backingPath).name().toLowerCase();
+        var backingFormat = DiskFormat.fromFilename(backingPath).name().toLowerCase(Locale.ROOT);
         var backingInfo = getImageInfo(backingPath);
         if (!backingInfo.has("format"))
             backingFormat = backingInfo.getString("format");

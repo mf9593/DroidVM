@@ -3,6 +3,8 @@
 // Additional permissions apply; see ADDITIONAL-PERMISSIONS in the repository root.
 package cn.classfun.droidvm.ui.vm.edit.storage.disk;
 
+import java.util.Locale;
+
 import static android.widget.Toast.LENGTH_SHORT;
 import static android.widget.Toast.makeText;
 import static cn.classfun.droidvm.lib.utils.ThreadUtils.runOnPool;
@@ -217,7 +219,7 @@ public final class VMDiskEditAdapter extends CardItemAdapter<VMDiskEditViewHolde
     public void setPathAt(int position, String path) {
         if (position < 0 || position >= items.size()) return;
         var disk = items.get(position);
-        if (path.toLowerCase().endsWith(".iso")) {
+        if (path.toLowerCase(Locale.ROOT).endsWith(".iso")) {
             userReadonly.put(disk, true);
             disk.set("bus", DiskBus.CDROM);
         }
@@ -240,7 +242,7 @@ public final class VMDiskEditAdapter extends CardItemAdapter<VMDiskEditViewHolde
         if (position < 0 || position >= items.size()) return;
         var disk = items.get(position);
         disk.set("path", path);
-        boolean iso = path.toLowerCase().endsWith(".iso");
+        boolean iso = path.toLowerCase(Locale.ROOT).endsWith(".iso");
         if (iso) {
             userReadonly.put(disk, true);
             disk.set("bus", DiskBus.CDROM);

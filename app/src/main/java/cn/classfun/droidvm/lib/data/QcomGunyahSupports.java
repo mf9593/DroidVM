@@ -3,6 +3,8 @@
 // Additional permissions apply; see ADDITIONAL-PERMISSIONS in the repository root.
 package cn.classfun.droidvm.lib.data;
 
+import java.util.Locale;
+
 import static cn.classfun.droidvm.lib.utils.AssetUtils.loadYAMLFromAssets;
 import static cn.classfun.droidvm.lib.utils.StringUtils.fmt;
 
@@ -42,13 +44,13 @@ public final class QcomGunyahSupports {
                     if (val instanceof Boolean) {
                         enabled = (Boolean) val;
                     } else {
-                        var s = String.valueOf(val).trim().toLowerCase();
+                        var s = String.valueOf(val).trim().toLowerCase(Locale.ROOT);
                         enabled = s.equals("yes") || s.equals("true");
                     }
                     parsed.put(cap.getKey(), enabled);
                 }
                 for (var soc : socs)
-                    socCapabilities.put(soc.trim().toUpperCase(), parsed);
+                    socCapabilities.put(soc.trim().toUpperCase(Locale.ROOT), parsed);
             }
         } catch (Exception e) {
             Log.e(TAG, fmt("Failed to load %s", GUNYAH_ASSET), e);
@@ -57,7 +59,7 @@ public final class QcomGunyahSupports {
 
     public boolean isCapacitySupported(String soc, String capacity) {
         if (soc == null || capacity == null) return false;
-        var caps = socCapabilities.get(soc.trim().toUpperCase());
+        var caps = socCapabilities.get(soc.trim().toUpperCase(Locale.ROOT));
         if (caps == null) return false;
         var val = caps.get(capacity);
         return val != null && val;

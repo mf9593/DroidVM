@@ -3,6 +3,8 @@
 // Additional permissions apply; see ADDITIONAL-PERMISSIONS in the repository root.
 package cn.classfun.droidvm.ui.disk.action;
 
+import java.util.Locale;
+
 import static android.widget.Toast.LENGTH_LONG;
 import static cn.classfun.droidvm.lib.utils.StringUtils.fmt;
 import static cn.classfun.droidvm.lib.utils.StringUtils.pathJoin;
@@ -92,9 +94,9 @@ public final class DiskSetFormatDialog {
             dialog.dismiss();
             var output = pathJoin(config.item.optString("folder", ""), name);
             var compress = supportsCompress(format)
-                ? chooseCompress.<DiskCompress>getSelectedItem().name().toLowerCase()
+                ? chooseCompress.<DiskCompress>getSelectedItem().name().toLowerCase(Locale.ROOT)
                 : "none";
-            startConvert(context, config.getId(), format.name().toLowerCase(), output, compress);
+            startConvert(context, config.getId(), format.name().toLowerCase(Locale.ROOT), output, compress);
         });
     }
 
@@ -107,7 +109,7 @@ public final class DiskSetFormatDialog {
             currentFormat = null;
             var info = ImageUtils.getImageInfo(config.getFullPath());
             var detectedFormat = info.optString("format", null);
-            currentFormat = DiskFormat.valueOf(detectedFormat.toUpperCase());
+            currentFormat = DiskFormat.valueOf(detectedFormat.toUpperCase(Locale.ROOT));
         } catch (Exception e) {
             Log.w(TAG, "Failed to get image info", e);
         }

@@ -3,6 +3,8 @@
 // Additional permissions apply; see ADDITIONAL-PERMISSIONS in the repository root.
 package cn.classfun.droidvm.lib.store.base;
 
+import java.util.Locale;
+
 import static cn.classfun.droidvm.lib.utils.StringUtils.fmt;
 
 import androidx.annotation.NonNull;
@@ -259,7 +261,7 @@ public final class DataItem implements JSONSerialize, Iterable<DataItem.Iter> {
 
     public <E extends Enum<E>> void set(@NonNull String key, @Nullable Enum<E> value) {
         if (value == null) set(key, newNull());
-        else set(key, value.name().toLowerCase());
+        else set(key, value.name().toLowerCase(Locale.ROOT));
     }
 
     public void set(@NonNull String key, @Nullable Object value) {

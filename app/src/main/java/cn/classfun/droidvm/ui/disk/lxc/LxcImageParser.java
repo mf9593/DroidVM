@@ -3,6 +3,8 @@
 // Additional permissions apply; see ADDITIONAL-PERMISSIONS in the repository root.
 package cn.classfun.droidvm.ui.disk.lxc;
 
+import java.util.Locale;
+
 import static android.os.Build.SUPPORTED_ABIS;
 
 import android.util.Log;
@@ -22,7 +24,7 @@ public final class LxcImageParser {
     @Nullable
     private static String getCurrentArch() {
         for (var arch : SUPPORTED_ABIS) {
-            switch (arch.toLowerCase()) {
+            switch (arch.toLowerCase(Locale.ROOT)) {
                 case "arm64-v8a":
                 case "aarch64":
                 case "arm64":

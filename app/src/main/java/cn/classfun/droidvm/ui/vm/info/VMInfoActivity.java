@@ -3,6 +3,8 @@
 // Additional permissions apply; see ADDITIONAL-PERMISSIONS in the repository root.
 package cn.classfun.droidvm.ui.vm.info;
 
+import java.util.Locale;
+
 import static cn.classfun.droidvm.lib.utils.StringUtils.fmt;
 import static android.widget.Toast.LENGTH_LONG;
 import static android.widget.Toast.LENGTH_SHORT;
@@ -291,7 +293,7 @@ public final class VMInfoActivity extends AppCompatActivity implements Foregroun
                 var vm = arr.optJSONObject(i);
                 if (vm == null) continue;
                 if (vmId.equals(UUID.fromString(vm.optString("id", "")))) {
-                    var s = VMState.valueOf(vm.optString("state", "stopped").toUpperCase());
+                    var s = VMState.valueOf(vm.optString("state", "stopped").toUpperCase(Locale.ROOT));
                     mainHandler.post(() -> {
                         currentState = s;
                         updateStateUI();
@@ -391,7 +393,7 @@ public final class VMInfoActivity extends AppCompatActivity implements Foregroun
                     } catch (Exception e) {
                         guest = "?";
                     }
-                    lines.add(fmt("%s  *:%s -> %s:%s", fwd.proto.toUpperCase(), fwd.host, guest, fwd.guest));
+                    lines.add(fmt("%s  *:%s -> %s:%s", fwd.proto.toUpperCase(Locale.getDefault()), fwd.host, guest, fwd.guest));
                 }
             }
             if (nic.isDhcp6LeaseEnabled() && vlan.isDhcp6Enabled()) {
@@ -405,7 +407,7 @@ public final class VMInfoActivity extends AppCompatActivity implements Foregroun
                     } catch (Exception e) {
                         guest = "?";
                     }
-                    lines.add(fmt("%s  *:%s -> [%s]:%s", fwd.proto.toUpperCase(), fwd.host, guest, fwd.guest));
+                    lines.add(fmt("%s  *:%s -> [%s]:%s", fwd.proto.toUpperCase(Locale.getDefault()), fwd.host, guest, fwd.guest));
                 }
             }
         });

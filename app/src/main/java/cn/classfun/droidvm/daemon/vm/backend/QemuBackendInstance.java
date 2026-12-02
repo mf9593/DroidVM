@@ -3,6 +3,8 @@
 // Additional permissions apply; see ADDITIONAL-PERMISSIONS in the repository root.
 package cn.classfun.droidvm.daemon.vm.backend;
 
+import java.util.Locale;
+
 import static android.net.LocalSocketAddress.Namespace.FILESYSTEM;
 import static java.nio.charset.StandardCharsets.UTF_8;
 import static cn.classfun.droidvm.lib.Constants.DATA_DIR;
@@ -163,7 +165,7 @@ public final class QemuBackendInstance extends VMBackendInstance {
         args.add("-L");
         args.add(pathJoin(DATA_DIR, "usr", "share", "qemu"));
         var hyp = item.optString("hypervisor", "auto");
-        var hypervisor = VMHypervisor.valueOf(hyp.toUpperCase());
+        var hypervisor = VMHypervisor.valueOf(hyp.toUpperCase(Locale.ROOT));
         hypervisor = VMHypervisor.resolveConfigured(VMBackend.QEMU, hypervisor);
         if (hypervisor == null) throw new RuntimeException("No supported hypervisor found for QEMU backend");
         args.add("-accel");

@@ -3,6 +3,8 @@
 // Additional permissions apply; see ADDITIONAL-PERMISSIONS in the repository root.
 package cn.classfun.droidvm.lib.store.enums;
 
+import java.util.Locale;
+
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -35,7 +37,7 @@ public final class Enums {
      */
     @NonNull
     private static String enumKey(@NonNull String str) {
-        return str.trim().replace('-', '_').toUpperCase();
+        return str.trim().replace('-', '_').toUpperCase(Locale.ROOT);
     }
 
     public static <E extends Enum<E>> E optEnum(

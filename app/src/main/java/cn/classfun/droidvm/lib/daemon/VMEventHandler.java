@@ -3,6 +3,8 @@
 // Additional permissions apply; see ADDITIONAL-PERMISSIONS in the repository root.
 package cn.classfun.droidvm.lib.daemon;
 
+import java.util.Locale;
+
 import static android.content.Context.MODE_PRIVATE;
 import static android.widget.Toast.LENGTH_LONG;
 import static android.widget.Toast.LENGTH_SHORT;
@@ -187,7 +189,7 @@ public final class VMEventHandler implements
         var vmId = UUID.fromString(data.optString("vm_id", ""));
         var vmName = data.optString("vm_name", "");
         var stateStr = data.optString("state", "stopped");
-        var state = VMState.valueOf(stateStr.toUpperCase());
+        var state = VMState.valueOf(stateStr.toUpperCase(Locale.ROOT));
         mainHandler.post(() -> {
             for (var c : foregroundCallback.values())
                 c.onVMStateChanged(vmId, state);

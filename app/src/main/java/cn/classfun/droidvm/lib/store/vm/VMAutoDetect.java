@@ -3,6 +3,8 @@
 // Additional permissions apply; see ADDITIONAL-PERMISSIONS in the repository root.
 package cn.classfun.droidvm.lib.store.vm;
 
+import java.util.Locale;
+
 import static cn.classfun.droidvm.lib.utils.StringUtils.fmt;
 
 import android.content.Context;
@@ -136,7 +138,7 @@ public final class VMAutoDetect {
     }
 
     private static boolean isDiskImage(@NonNull String name) {
-        var lower = name.toLowerCase();
+        var lower = name.toLowerCase(Locale.ROOT);
         for (var ext : DISK_EXTS) {
             if (lower.endsWith(ext)) return true;
         }

@@ -27,12 +27,12 @@ public final class JsonUtils {
         var locale = Locale.getDefault();
         var tag = locale.toLanguageTag();
         if (!tag.isEmpty()) {
-            text = strings.get(tag.toLowerCase());
+            text = strings.get(tag.toLowerCase(Locale.ROOT));
             if (text != null && !text.isEmpty()) return text.trim();
         }
         var lang = locale.getLanguage();
         if (!lang.isEmpty()) {
-            text = strings.get(lang.toLowerCase());
+            text = strings.get(lang.toLowerCase(Locale.ROOT));
             if (text != null && !text.isEmpty()) return text.trim();
         }
         text = strings.get("default");

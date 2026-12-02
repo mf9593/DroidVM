@@ -3,6 +3,8 @@
 // Additional permissions apply; see ADDITIONAL-PERMISSIONS in the repository root.
 package cn.classfun.droidvm.ui.disk.lxc;
 
+import java.util.Locale;
+
 import static cn.classfun.droidvm.lib.utils.StringUtils.fmt;
 
 import androidx.annotation.NonNull;
@@ -141,7 +143,7 @@ public final class LxcImage {
     @SuppressWarnings("ReplaceAllNonRegex")
     public String getDefaultFileName() {
         var name = fmt(
-            "%s-%s-%s-%s-%s.qcow2", distro.toLowerCase(),
+            "%s-%s-%s-%s-%s.qcow2", distro.toLowerCase(Locale.ROOT),
             distroVersion, variant, arch, buildSerial
         );
         name = name.replaceAll(":", "");

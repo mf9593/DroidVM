@@ -3,6 +3,8 @@
 // Additional permissions apply; see ADDITIONAL-PERMISSIONS in the repository root.
 package cn.classfun.droidvm.daemon.network;
 
+import java.util.Locale;
+
 import static cn.classfun.droidvm.lib.utils.StringUtils.fmt;
 
 import android.util.Log;
@@ -335,7 +337,7 @@ public final class NetworkInstance extends NetworkConfig {
     @NonNull
     public JSONObject toInfoJson() throws JSONException {
         var obj = item.toJson();
-        obj.put("state", state.name().toLowerCase());
+        obj.put("state", state.name().toLowerCase(Locale.ROOT));
         if (backend != null) backend.appendInfo(obj);
         return obj;
     }

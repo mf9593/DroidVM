@@ -3,6 +3,8 @@
 // Additional permissions apply; see ADDITIONAL-PERMISSIONS in the repository root.
 package cn.classfun.droidvm.daemon.vm.pkg;
 
+import java.util.Locale;
+
 import static java.nio.charset.StandardCharsets.UTF_8;
 import static cn.classfun.droidvm.daemon.vm.pkg.VMExportUtils.buildHeader;
 import static cn.classfun.droidvm.daemon.vm.pkg.VMExportUtils.collectBootFiles;
@@ -288,7 +290,7 @@ public final class VMExportTask {
             var data = item.toJson();
             data.put("event", "vm_export_status");
             data.put("task_id", taskId.toString());
-            data.put("phase", phase.name().toLowerCase());
+            data.put("phase", phase.name().toLowerCase(Locale.ROOT));
             data.put("vm_id", sourceVMId.toString());
             data.put("vm_name", manifest.vm.getName());
             var out = vout;

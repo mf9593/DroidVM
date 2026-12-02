@@ -3,6 +3,8 @@
 // Additional permissions apply; see ADDITIONAL-PERMISSIONS in the repository root.
 package cn.classfun.droidvm.daemon.ipc.network;
 
+import java.util.Locale;
+
 import static cn.classfun.droidvm.lib.utils.StringUtils.fmt;
 
 import androidx.annotation.NonNull;
@@ -32,6 +34,6 @@ public final class StatusHandler extends RequestHandler {
         var state = inst.getState();
         var res = request.res();
         res.put("network_id", id);
-        res.put("state", state.name().toLowerCase());
+        res.put("state", state.name().toLowerCase(Locale.ROOT));
     }
 }
