@@ -21,6 +21,7 @@ import androidx.annotation.NonNull;
 
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
@@ -86,6 +87,13 @@ final class DisplayProvider {
     private final IBinder.DeathRecipient deathRecipient;
     /** One binder hunt at a time: both the death path and surfaceCreated ask for one. */
     private final AtomicBoolean fetching = new AtomicBoolean();
+    /**
+     * Set by {@link #shutdown()}. The root-service binder can arrive after the activity is
+     * destroyed (the callback is posted to the main thread); submitting to the terminated
+     * executor then throws RejectedExecutionException on the main thread and kills the whole
+     * app, taking the daemon and every running VM with it.
+     */
+    private volatile boolean closed = false;
 
     DisplayProvider(@NonNull SurfaceView mainView, int width, int height,
                     @NonNull Supplier<IBinder> binderProvider,
@@ -179,46 +187,53 @@ final class DisplayProvider {
     }
 
     private void fetchBinder() {
+        if (closed) return;
         if (!fetching.compareAndSet(false, true)) return;
-        executor.submit(() -> {
-            try {
-                long backoff = BINDER_RETRY_MIN_MS;
-                int rounds = 0;
-                while (!Thread.currentThread().isInterrupted()) {
-                    IBinder binder;
-                    try {
-                        binder = binderProvider.get();
-                    } catch (Exception e) {
-                        Log.e(TAG, "binderProvider threw", e);
-                        dbg("binderProvider threw " + e);
-                        binder = null;
+        try {
+            executor.submit(() -> {
+                try {
+                    long backoff = BINDER_RETRY_MIN_MS;
+                    int rounds = 0;
+                    while (!Thread.currentThread().isInterrupted()) {
+                        IBinder binder;
+                        try {
+                            binder = binderProvider.get();
+                        } catch (Exception e) {
+                            Log.e(TAG, "binderProvider threw", e);
+                            dbg("binderProvider threw " + e);
+                            binder = null;
+                        }
+                        dbg("binderProvider -> " + (binder != null ? binder.getClass().getName() : "null"));
+                        if (binder != null) {
+                            final IBinder got = binder;
+                            mainHandler.post(() -> onBinderReady(got));
+                            return;
+                        }
+                        // One line early and then one a minute: a slow guest is normal and must not
+                        // be the reason a log is unreadable.
+                        if (rounds == 0 || rounds % 60 == 0)
+                            Log.i(TAG, fmt("display binder not there yet (round %d)", rounds + 1));
+                        rounds++;
+                        try {
+                            Thread.sleep(backoff);
+                        } catch (InterruptedException e) {
+                            Thread.currentThread().interrupt();
+                            return;
+                        }
+                        backoff = Math.min(backoff * 2, BINDER_RETRY_MAX_MS);
                     }
-                    dbg("binderProvider -> " + (binder != null ? binder.getClass().getName() : "null"));
-                    if (binder != null) {
-                        final IBinder got = binder;
-                        mainHandler.post(() -> onBinderReady(got));
-                        return;
-                    }
-                    // One line early and then one a minute: a slow guest is normal and must not
-                    // be the reason a log is unreadable.
-                    if (rounds == 0 || rounds % 60 == 0)
-                        Log.i(TAG, fmt("display binder not there yet (round %d)", rounds + 1));
-                    rounds++;
-                    try {
-                        Thread.sleep(backoff);
-                    } catch (InterruptedException e) {
-                        Thread.currentThread().interrupt();
-                        return;
-                    }
-                    backoff = Math.min(backoff * 2, BINDER_RETRY_MAX_MS);
+                } finally {
+                    fetching.set(false);
                 }
-            } finally {
-                fetching.set(false);
-            }
-        });
+            });
+        } catch (RejectedExecutionException e) {
+            fetching.set(false);
+            Log.w(TAG, "fetchBinder rejected; display provider closed", e);
+        }
     }
 
     private void onBinderReady(@NonNull IBinder binder) {
+        if (closed) return;
         Log.i(TAG, "got crosvm display binder");
         dbg("onBinderReady " + binder.getClass().getName());
         displayService = ICrosvmAndroidDisplayService.Stub.asInterface(binder);
@@ -255,28 +270,34 @@ final class DisplayProvider {
     // scanout size on the bg thread and, when it changes, re-lay-out the surface. Runs on the
     // single background executor; a getDisplayConfig() failure (dead service) ends the loop.
     private void startConfigPoll(@NonNull ICrosvmAndroidDisplayService svc) {
-        executor.submit(() -> {
-            while (!Thread.currentThread().isInterrupted()) {
-                try {
-                    Thread.sleep(CONFIG_POLL_MS);
-                } catch (InterruptedException e) {
-                    Thread.currentThread().interrupt();
-                    return;
+        if (closed || executor.isShutdown()) return;
+        try {
+            executor.submit(() -> {
+                while (!Thread.currentThread().isInterrupted()) {
+                    try {
+                        Thread.sleep(CONFIG_POLL_MS);
+                    } catch (InterruptedException e) {
+                        Thread.currentThread().interrupt();
+                        return;
+                    }
+                    DisplayConfig config;
+                    try {
+                        config = svc.getDisplayConfig();
+                    } catch (Exception e) {
+                        return; // service gone; deathRecipient handles teardown
+                    }
+                    if (config == null || config.width <= 0 || config.height <= 0) continue;
+                    mainHandler.post(() -> applyConfigIfChanged(config));
                 }
-                DisplayConfig config;
-                try {
-                    config = svc.getDisplayConfig();
-                } catch (Exception e) {
-                    return; // service gone; deathRecipient handles teardown
-                }
-                if (config == null || config.width <= 0 || config.height <= 0) continue;
-                mainHandler.post(() -> applyConfigIfChanged(config));
-            }
-        });
+            });
+        } catch (RejectedExecutionException e) {
+            Log.w(TAG, "config poll rejected; display provider closed", e);
+        }
     }
 
     // Main thread: apply a newly observed guest size. width/height stay main-thread-only.
     private void applyConfigIfChanged(@NonNull DisplayConfig config) {
+        if (closed) return;
         if (config.width == width && config.height == height) return;
         Log.i(TAG, fmt("guest display size changed %dx%d -> %dx%d",
             width, height, config.width, config.height));
@@ -478,6 +499,7 @@ final class DisplayProvider {
     }
 
     void shutdown() {
+        closed = true;
         if (displayService != null) {
             try {
                 displayService.asBinder().unlinkToDeath(deathRecipient, 0);
