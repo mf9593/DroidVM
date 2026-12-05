@@ -6,6 +6,7 @@ package cn.classfun.droidvm.ui.main.home;
 import static android.content.Intent.ACTION_VIEW;
 import static cn.classfun.droidvm.lib.Constants.GITHUB_ISSUE_URL;
 import static cn.classfun.droidvm.lib.size.SizeUtils.formatSize;
+import static cn.classfun.droidvm.lib.store.enums.Enums.optEnum;
 import static cn.classfun.droidvm.lib.utils.ThreadUtils.runOnPool;
 
 import android.content.Context;
@@ -41,6 +42,7 @@ import cn.classfun.droidvm.lib.daemon.DaemonHelper;
 import cn.classfun.droidvm.lib.data.QcomChipName;
 import cn.classfun.droidvm.lib.store.disk.DiskStore;
 import cn.classfun.droidvm.lib.store.network.NetworkStore;
+import cn.classfun.droidvm.lib.store.vm.LendMthpMode;
 import cn.classfun.droidvm.lib.store.vm.VMBackend;
 import cn.classfun.droidvm.lib.store.vm.VMHypervisor;
 import cn.classfun.droidvm.lib.store.vm.VMStore;
@@ -310,15 +312,34 @@ public final class MainHomeFragment extends MainBaseFragment
      * the reliable late-load signal. {@code module list}'s {@code mount} field is not: it
      * only reports whether the module has a {@code system/} overlay, which this
      * script-only module never has.
+     *
+     * <p>Ask only when a configured VM actually uses the pool. A Gunyah VM whose
+     * {@code prepare_lend_mthp} is {@code disabled} runs the SHIM path, and the app
+     * deliberately unloads the reserve before it starts; "未加载" is then expected, not a
+     * warning the user can act on.</p>
      */
-    private static synchronized void loadRootModeWarning() {
+    private synchronized void loadRootModeWarning() {
         if (rootState != ROOT_GRANTED) {
             lateLoadMode = false;
             rootWarning = false;
             return;
         }
         rootWarning = isLateLoadMode()
+            && anyVmNeedsHugepagePool()
             && (hugeAvailPages < 0 || (hugeWantPages > 0 && hugeAvailPages < hugeWantPages));
+    }
+
+    /** At least one Gunyah VM uses LEND mTHP; only then does the reserve back a VM start. */
+    private boolean anyVmNeedsHugepagePool() {
+        for (int i = 0; i < vmStore.size(); i++) {
+            var vm = vmStore.get(i);
+            var backend = optEnum(vm.item, "backend", VMBackend.DEFAULT);
+            var hypervisor = VMHypervisor.resolveConfigured(
+                backend, optEnum(vm.item, "hypervisor", VMHypervisor.DEFAULT));
+            if (hypervisor != VMHypervisor.GUNYAH) continue;
+            if (LendMthpMode.fromItem(vm.item) != LendMthpMode.DISABLED) return true;
+        }
+        return false;
     }
 
     /** Cached for 30 s; one ksud round trip, not one per 3 s home refresh. */

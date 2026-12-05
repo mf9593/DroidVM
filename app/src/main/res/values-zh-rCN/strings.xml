@@ -1718,13 +1718,13 @@
     <string name="logs_not_found_message_running">守护进程正在运行，但日志文件尚未生成。请启动一次 VM 或稍后重试。</string>
     <string name="home_release_no_apps">已清理后台，当前可用 %1$s。剩余内存主要被系统或开发进程占用，无法安全强制停止。</string>
     <string name="home_runtime_huge">大页池</string>
-    <string name="home_root_warning_title">临时 root（late-load）：大页池不足</string>
-    <string name="home_root_warning_msg">late-load 不会在开机时执行模块脚本，大页池未在开机窗口预留。点此查看软重启预留步骤。</string>
-    <string name="persistent_root_guide_title">Root 与大页</string>
-    <string name="persistent_root_guide_message">SukiSU 的临时 root（late-load）不会在开机时执行模块的 post-fs-data，gh-hugepage-reserve 无法在开机窗口预留 2 MB 大页池。模块已为这种情况提供软重启路径：Android 用户空间重启，内核和已加载的 .ko 保持不动，post-fs-data 会在没有 GUI 的空闲内存窗口里执行 acquire。\n\n步骤：\n1. 在 HugePageActivity 打开「高级设置」，设 boot_acquire=3、boot_acquire_runs=2、boot_acquire_wait=20；只有池子到不了目标时才调低 system_reserve_mb（连点该行 10 次）。\n2. 确认模块已启用并已加载，HugePageActivity 能看到 pool_avail。\n3. 开机满 60 秒后（模块 30 秒后才会清掉崩溃标记），用 SukiSU 的重启菜单选「软重启」，或执行：su -c /data/adb/ksud soft-reboot\n4. 界面回来后打开 HugePageActivity，确认 pool_avail == pool_want、acquire_active=0，然后立刻启动 VM。\n5. 硬重启会卸载 .ko；重新加载 root 后再重复。持久 root（LKM/KernelSU，开机执行模块脚本）可以省掉软重启。\n\n导入和 App 管理不需要 root；启动 VM 才需要这个池。</string>
+    <string name="home_root_warning_title">临时 root：大页池还没准备好</string>
+    <string name="home_root_warning_msg">这个 VM 使用 LEND 大页模式，但池子未在开机时预留。点此查看一次软重启的步骤。</string>
+    <string name="persistent_root_guide_title">临时 root 与大页</string>
+    <string name="persistent_root_guide_message">临时 root（late-load）不会在开机时自动执行大页模块脚本。使用 LEND 大页的 VM 必须先让池子准备好。\n\n步骤：\n1. 确认大页模块已启用并加载，HugePageActivity 能看到 pool_avail。\n2. 开机满 60 秒后，在 SukiSU 重启菜单选「软重启」，或执行：su -c /data/adb/ksud soft-reboot\n3. 界面回来后打开 HugePageActivity，确认 pool_avail == pool_want，再启动 VM。\n\n如果 VM 的「Prepare Lend mTHP」是 Disabled（SHIM 模式），它不使用大页池；这时看到「未加载」是正常的，不需要软重启。\n\n持久 root 可以省掉软重启。</string>
     <string name="persistent_root_guide_open">打开大页设置</string>
     <string name="settings_persistent_root_title">Root 与大页</string>
-    <string name="settings_persistent_root_summary">临时 root：用软重启预留大页</string>
+    <string name="settings_persistent_root_summary">临时 root 什么时候要软重启，什么时候可以忽略</string>
 
     <string name="home_huge_value">可用 %1$s / 目标 %2$s</string>
     <string name="home_huge_avail">可用 %1$s</string>

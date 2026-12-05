@@ -1777,13 +1777,13 @@
     <string name="logs_not_found_message_running">The daemon is running, but no log file has been written yet. Start a VM or try again later.</string>
     <string name="home_release_no_apps">Background apps were cleared; %1$s available. The remaining memory is held by system or development processes that cannot be force-stopped safely.</string>
     <string name="home_runtime_huge">Huge-page pool</string>
-    <string name="home_root_warning_title">Temporary root (late-load): huge-page pool is short</string>
-    <string name="home_root_warning_msg">Late-load root does not run the module boot script, so the pool was not reserved at boot. Tap for the soft-reboot steps.</string>
-    <string name="persistent_root_guide_title">Root and huge pages</string>
-    <string name="persistent_root_guide_message">Temporary root (SukiSU late-load) does not run module post-fs-data at boot, so gh-hugepage-reserve cannot reserve the 2 MB pool in the boot window. The module supports this case with a soft reboot: Android userspace restarts, the kernel and the loaded .ko stay up, and post-fs-data presses acquire while no GUI is running.\n\nSteps:\n1. In HugePageActivity, open Advanced and set boot_acquire=3, boot_acquire_runs=2, boot_acquire_wait=20. Lower system_reserve_mb only if the pool cannot reach its target (tap its row 10 times).\n2. Make sure the module is enabled and loaded; HugePageActivity shows pool_avail.\n3. Wait at least 60 s after boot (the module clears its crash stamp after 30 s), then use the SukiSU reboot menu and choose Soft reboot, or run: su -c /data/adb/ksud soft-reboot\n4. When the UI returns, open HugePageActivity and confirm pool_avail == pool_want and acquire_active=0; start the VM immediately.\n5. A hard reboot unloads the .ko; load root again and repeat. Persistent root (LKM/KernelSU with boot scripts) avoids the soft reboot.\n\nImport and app management work without root; starting a VM needs this pool.</string>
+    <string name="home_root_warning_title">Temporary root: huge-page pool is not ready</string>
+    <string name="home_root_warning_msg">This VM uses LEND huge pages, but the pool was not reserved at boot. Tap for the one-time soft-reboot steps.</string>
+    <string name="persistent_root_guide_title">Temporary root and huge pages</string>
+    <string name="persistent_root_guide_message">Temporary root (late-load) does not run the huge-page module at boot. A VM that uses LEND huge pages needs the pool ready before it starts.\n\nSteps:\n1. Make sure the module is enabled and loaded; HugePageActivity must show pool_avail.\n2. Wait at least 60 s after boot, then use the SukiSU reboot menu and choose Soft reboot, or run: su -c /data/adb/ksud soft-reboot\n3. After the UI returns, open HugePageActivity and confirm pool_avail == pool_want, then start the VM.\n\nIf Prepare Lend mTHP is Disabled (SHIM mode), the VM does not use the pool. Not loaded is normal then; no soft reboot is needed.\n\nPersistent root avoids the soft reboot.</string>
     <string name="persistent_root_guide_open">Open huge-page settings</string>
     <string name="settings_persistent_root_title">Root and huge pages</string>
-    <string name="settings_persistent_root_summary">Temp root: reserve the pool by soft reboot</string>
+    <string name="settings_persistent_root_summary">When temp root needs a soft reboot, and when to ignore it</string>
 
     <string name="home_huge_value">Avail %1$s / target %2$s</string>
     <string name="home_huge_avail">Avail %1$s</string>
