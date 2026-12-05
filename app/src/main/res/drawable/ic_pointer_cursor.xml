@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Local pointer for native display when the guest cursor is drawn by the guest (simplefb)
+     or is otherwise invisible. White fill with a dark outline stays visible on light and dark
+     guests. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="20dp"
+    android:height="20dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M6,3 L6,19 L10,15 L13,22 L16,20.5 L13,13.5 L19,13.5 Z"
+        android:strokeColor="#FF000000"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.2" />
+</vector>

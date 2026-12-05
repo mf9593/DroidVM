@@ -92,6 +92,19 @@
             android:layout_gravity="top|start"
             android:visibility="gone" />
 
+        <!-- Local pointer, shown at the finger in MOUSE/TABLET mode. simplefb has no cursor
+             plane, so a guest that draws its pointer only into a hardware cursor leaves the
+             native screen without a visible mouse. -->
+        <ImageView
+            android:id="@+id/local_cursor"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:layout_gravity="top|start"
+            android:contentDescription="@null"
+            android:elevation="8dp"
+            android:src="@drawable/ic_pointer_cursor"
+            android:visibility="gone" />
+
         <!-- Editor that hosts the IME; SurfaceView is an unreliable keyboard target. Kept visually
              imperceptible (1px, transparent text/background, no cursor) rather than alpha=0, because
              some ROMs (e.g. OPlus) refuse to show the keyboard for a fully invisible editor. -->

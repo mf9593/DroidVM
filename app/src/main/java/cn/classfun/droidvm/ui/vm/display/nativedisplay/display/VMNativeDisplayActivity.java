@@ -29,6 +29,7 @@ import android.view.WindowInsets;
 import android.view.WindowManager;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -127,6 +128,15 @@ public final class VMNativeDisplayActivity extends AppCompatActivity
     private FrameLayout displayContainer;
     private SurfaceView surfaceView;
     private SurfaceView cursorView;
+    private ImageView localCursor;
+    /** The guest's own hardware-cursor plane has a position; the local overlay is redundant. */
+    private boolean guestCursorVisible;
+    /** Touchpad mode keeps a virtual pointer; it moves by finger deltas, not to the finger. */
+    private float mouseCursorX;
+    private float mouseCursorY;
+    private boolean mouseCursorReady;
+    private float lastMouseTouchX;
+    private float lastMouseTouchY;
 
     // Last viewport transform, mirrored so the cursor overlay can be placed without asking the
     // controller to recompute it. Written only by onViewportChanged, read only on the main thread.
@@ -166,7 +176,7 @@ public final class VMNativeDisplayActivity extends AppCompatActivity
     private boolean connected = false;
     // Pointer input mode, shared with the VNC path via the "display_input_mode" pref; applied to the
     // InputForwarder so on-screen touches route to the multi-touch / mouse / tablet virtio device.
-    private InputMode inputMode = InputMode.TOUCH;
+    private InputMode inputMode = InputMode.TABLET;
     private static final String INPUT_PREFS = "droidvm_prefs";
     private static final String KEY_INPUT_MODE = "display_input_mode";
     // Chrome memory, shared with the VNC path: extra-keys on/off per typing surface + whether
@@ -454,6 +464,7 @@ public final class VMNativeDisplayActivity extends AppCompatActivity
         tvConnectingMessage = findViewById(R.id.tv_connecting_message);
         displayContainer = findViewById(R.id.display_container);
         cursorView = findViewById(R.id.cursor_view);
+        localCursor = findViewById(R.id.local_cursor);
         // Visible from the start, parked off-screen: the Surface exists before the guest's first
         // UPDATE_CURSOR, which is the only message that carries pointer pixels. Laid out GONE, the
         // first pointer image was flushed into a Surface that did not exist yet and the pointer
@@ -529,7 +540,8 @@ public final class VMNativeDisplayActivity extends AppCompatActivity
         // reachable before the binder arrives, and a menu built on a stale TOUCH would write that
         // back over the stored mode.
         inputMode = InputMode.fromOrdinal(
-            getSharedPreferences(INPUT_PREFS, MODE_PRIVATE).getInt(KEY_INPUT_MODE, 0));
+            getSharedPreferences(INPUT_PREFS, MODE_PRIVATE)
+                .getInt(KEY_INPUT_MODE, InputMode.TABLET.ordinal()));
         gestureTranslator = new PointerGestureTranslator(mainHandler, gestureListener);
         gestureTranslator.setAbsolute(inputMode == InputMode.TABLET);
         // Keep the display area out of the system-gesture zones so multi-finger gestures
@@ -595,6 +607,7 @@ public final class VMNativeDisplayActivity extends AppCompatActivity
     // event bubbles up to the container.
     private boolean onSurfaceTouch(View v, MotionEvent event) {
         if (inputMode != InputMode.TOUCH) return false;
+        hideLocalCursor();
         if (inputForwarder == null || v.getWidth() <= 0 || v.getHeight() <= 0) return false;
         if (isMouseButtonTouch(event)) return true;
         var tf = TouchScaleCalculator.compute(v.getWidth(), v.getHeight());
@@ -608,6 +621,18 @@ public final class VMNativeDisplayActivity extends AppCompatActivity
         if (inputMode == InputMode.TOUCH) return false;
         if (inputForwarder == null || gestureTranslator == null) return false;
         if (isMouseButtonTouch(event)) return true;
+        // TABLET is absolute: the local arrow at the finger is the pointer. MOUSE is a
+        // touchpad: move a virtual pointer by the finger's delta instead of snapping it to
+        // the touch point, which would be a lie about relative motion. TOUCH has no pointer.
+        if (inputMode == InputMode.TABLET) {
+            if (event.getActionMasked() == MotionEvent.ACTION_DOWN
+                || event.getActionMasked() == MotionEvent.ACTION_MOVE)
+                showLocalCursor(event.getX(), event.getY());
+        } else if (inputMode == InputMode.MOUSE) {
+            updateMouseCursor(event);
+        } else {
+            hideLocalCursor();
+        }
         // TABLET absolute coords go to the normalized-range evdev absolute-mouse device; MOUSE
         // REL deltas are guest px, so they scale against the guest resolution instead.
         float unitW = inputMode == InputMode.TABLET
@@ -645,15 +670,76 @@ public final class VMNativeDisplayActivity extends AppCompatActivity
         if (gx == -1 && gy == -1) {   // u32::MAX arrives as -1 in Java's signed int
             lastCursorX = -1;
             lastCursorY = -1;
+            guestCursorVisible = false;
             parkCursorOverlay();
             return;
         }
+        guestCursorVisible = true;
+        hideLocalCursor();
         lastCursorX = gx;
         lastCursorY = gy;
         positionCursorOverlay();
         if (pointerDriveActive && inputMode == InputMode.MOUSE && viewport != null) {
             viewport.panToShowContentPoint(gx, gy, CURSOR_FOLLOW_MARGIN_PX);
         }
+    }
+
+    /**
+     * TOUCHPAD/MOUSE mode: keep a virtual pointer inside the display container. ACTION_DOWN
+     * starts it at the centre; each move adds the finger delta. The guest receives the same
+     * relative deltas, so the cursor moves like a laptop touchpad instead of jumping to the
+     * touch point.
+     */
+    private void updateMouseCursor(@NonNull MotionEvent event) {
+        switch (event.getActionMasked()) {
+            case MotionEvent.ACTION_DOWN: {
+                lastMouseTouchX = event.getX();
+                lastMouseTouchY = event.getY();
+                if (!mouseCursorReady) {
+                    mouseCursorX = displayContainer.getWidth() / 2f;
+                    mouseCursorY = displayContainer.getHeight() / 2f;
+                    mouseCursorReady = true;
+                }
+                showLocalCursor(mouseCursorX, mouseCursorY);
+                break;
+            }
+            case MotionEvent.ACTION_MOVE: {
+                float dx = event.getX() - lastMouseTouchX;
+                float dy = event.getY() - lastMouseTouchY;
+                lastMouseTouchX = event.getX();
+                lastMouseTouchY = event.getY();
+                mouseCursorX = Math.max(0, Math.min(displayContainer.getWidth(), mouseCursorX + dx));
+                mouseCursorY = Math.max(0, Math.min(displayContainer.getHeight(), mouseCursorY + dy));
+                showLocalCursor(mouseCursorX, mouseCursorY);
+                break;
+            }
+            case MotionEvent.ACTION_UP:
+            case MotionEvent.ACTION_CANCEL:
+                lastMouseTouchX = event.getX();
+                lastMouseTouchY = event.getY();
+                showLocalCursor(mouseCursorX, mouseCursorY);
+                break;
+            default:
+                break;
+        }
+    }
+
+    /** A local arrow at the finger, for guests whose pointer never reaches the simplefb scanout. */
+    private void showLocalCursor(float x, float y) {
+        if (localCursor == null || guestCursorVisible) return;
+        int w = localCursor.getWidth();
+        int h = localCursor.getHeight();
+        float density = getResources().getDisplayMetrics().density;
+        if (w <= 0) w = Math.round(20 * density);
+        if (h <= 0) h = Math.round(20 * density);
+        localCursor.setTranslationX(x - w / 2f);
+        localCursor.setTranslationY(y - h / 2f);
+        if (localCursor.getVisibility() != VISIBLE) localCursor.setVisibility(VISIBLE);
+    }
+
+    private void hideLocalCursor() {
+        if (localCursor != null && localCursor.getVisibility() == VISIBLE)
+            localCursor.setVisibility(GONE);
     }
 
     /**
@@ -1054,6 +1140,8 @@ public final class VMNativeDisplayActivity extends AppCompatActivity
         if (!screenInputEnabled && mode != InputMode.MOUSE)
             Toast.makeText(this, R.string.display_input_disabled_hint, Toast.LENGTH_LONG).show();
         inputMode = mode;
+        hideLocalCursor();
+        mouseCursorReady = false;
         getSharedPreferences(INPUT_PREFS, MODE_PRIVATE).edit()
             .putInt(KEY_INPUT_MODE, inputMode.ordinal()).apply();
         if (inputForwarder != null) inputForwarder.setInputMode(inputMode);
