@@ -1719,14 +1719,14 @@
     <string name="home_release_no_apps">已清理后台，当前可用 %1$s。剩余内存主要被系统或开发进程占用，无法安全强制停止。</string>
     <string name="home_runtime_huge">大页池</string>
     <string name="home_root_warning_title">临时 root：大页池还没准备好</string>
-    <string name="home_root_warning_msg">这个 VM 使用 LEND 大页模式，但池子未在开机时预留。点此查看一次软重启的步骤。</string>
+    <string name="home_root_warning_msg">这个虚拟机使用大页 LEND 模式，但大页池还没准备好。点这里看看需要怎么做。</string>
     <string name="persistent_root_guide_title">临时 root 与大页</string>
-    <string name="persistent_root_guide_message">临时 root（late-load）不会在开机时自动执行大页模块脚本。使用 LEND 大页的 VM 必须先让池子准备好。\n\n步骤：\n1. 确认大页模块已启用并加载，HugePageActivity 能看到 pool_avail。\n2. 开机满 60 秒后，在 SukiSU 重启菜单选「软重启」，或执行：su -c /data/adb/ksud soft-reboot\n3. 界面回来后打开 HugePageActivity，确认 pool_avail == pool_want，再启动 VM。\n\n如果 VM 的「Prepare Lend mTHP」是 Disabled（SHIM 模式），它不使用大页池；这时看到「未加载」是正常的，不需要软重启。\n\n持久 root 可以省掉软重启。</string>
-    <string name="persistent_root_guide_open">打开大页设置</string>
+    <string name="persistent_root_guide_message">临时 root 不会在开机时自动加载大页池。只有使用大页 LEND 模式的虚拟机才需要它。\n\n需要大页池时，按下面做：\n1. 打开大页管理，确认大页模块已启用并加载，页面上的「可用」不是 0。\n2. 开机满 60 秒后，打开 SukiSU 的重启菜单，选择「软重启」；也可以执行：su -c /data/adb/ksud soft-reboot\n3. 界面回来后，打开大页管理，确认「可用」和「目标」一样大，再启动虚拟机。\n\n如果虚拟机设置里的「预分配大页」选的是「禁用」，它不使用大页池；这时首页不显示大页池状态，也不需要软重启。\n\n使用持久 root 就不需要这一步。</string>
+    <string name="persistent_root_guide_open">打开大页管理</string>
     <string name="settings_persistent_root_title">Root 与大页</string>
-    <string name="settings_persistent_root_summary">临时 root 什么时候要软重启，什么时候可以忽略</string>
+    <string name="settings_persistent_root_summary">什么时候需要软重启，什么时候可以忽略</string>
 
     <string name="home_huge_value">可用 %1$s / 目标 %2$s</string>
     <string name="home_huge_avail">可用 %1$s</string>
-    <string name="home_huge_none">未加载</string>
+    <string name="home_huge_none">尚未加载</string>
 </resources>

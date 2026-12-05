@@ -75,6 +75,8 @@ public final class MainHomeFragment extends MainBaseFragment
     private ImageView ivRootStatus;
     private ImageView ivVirtStatus;
     private ImageView ivHugeStatus;
+    private View rowHuge;
+    private View dividerHuge;
     private TextView tvRootStatus;
     private TextView tvVirtStatus;
     private TextView tvHugeStatus;
@@ -137,6 +139,8 @@ public final class MainHomeFragment extends MainBaseFragment
         ivRootStatus = view.findViewById(R.id.iv_root_status);
         ivVirtStatus = view.findViewById(R.id.iv_virt_status);
         ivHugeStatus = view.findViewById(R.id.iv_huge_status);
+        rowHuge = view.findViewById(R.id.row_huge);
+        dividerHuge = view.findViewById(R.id.divider_huge);
         tvRootStatus = view.findViewById(R.id.tv_root_status);
         tvVirtStatus = view.findViewById(R.id.tv_virt_status);
         tvHugeStatus = view.findViewById(R.id.tv_huge_status);
@@ -300,6 +304,7 @@ public final class MainHomeFragment extends MainBaseFragment
         loadHugePageStatus();
         data.hugeAvailPages = hugeAvailPages;
         data.hugeWantPages = hugeWantPages;
+        data.hugeNeeded = anyVmNeedsHugepagePool();
         loadRootModeWarning();
         data.rootWarning = rootWarning;
     }
@@ -489,6 +494,10 @@ public final class MainHomeFragment extends MainBaseFragment
     public void updateSummaryView() {
         if (!isAdded()) return;
         var ctx = requireContext();
+        if (rowHuge != null)
+            rowHuge.setVisibility(data.hugeNeeded ? View.VISIBLE : View.GONE);
+        if (dividerHuge != null)
+            dividerHuge.setVisibility(data.hugeNeeded ? View.VISIBLE : View.GONE);
         if (cardRootWarning != null)
             cardRootWarning.setVisibility(data.rootWarning ? View.VISIBLE : View.GONE);
         tvDaemonStatus.setText(data.daemonRunning ?
@@ -629,6 +638,7 @@ public final class MainHomeFragment extends MainBaseFragment
         String kernelVersion = "N/A";
         String socModel = "N/A";
         int rootState = ROOT_UNKNOWN;
+        boolean hugeNeeded = false;
         String virtLabel = "";
         boolean virtAvailable = false;
         boolean virtHardware = false;

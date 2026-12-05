@@ -1778,14 +1778,14 @@
     <string name="home_release_no_apps">Background apps were cleared; %1$s available. The remaining memory is held by system or development processes that cannot be force-stopped safely.</string>
     <string name="home_runtime_huge">Huge-page pool</string>
     <string name="home_root_warning_title">Temporary root: huge-page pool is not ready</string>
-    <string name="home_root_warning_msg">This VM uses LEND huge pages, but the pool was not reserved at boot. Tap for the one-time soft-reboot steps.</string>
+    <string name="home_root_warning_msg">This virtual machine uses LEND huge pages, but the pool is not ready. Tap to see what to do.</string>
     <string name="persistent_root_guide_title">Temporary root and huge pages</string>
-    <string name="persistent_root_guide_message">Temporary root (late-load) does not run the huge-page module at boot. A VM that uses LEND huge pages needs the pool ready before it starts.\n\nSteps:\n1. Make sure the module is enabled and loaded; HugePageActivity must show pool_avail.\n2. Wait at least 60 s after boot, then use the SukiSU reboot menu and choose Soft reboot, or run: su -c /data/adb/ksud soft-reboot\n3. After the UI returns, open HugePageActivity and confirm pool_avail == pool_want, then start the VM.\n\nIf Prepare Lend mTHP is Disabled (SHIM mode), the VM does not use the pool. Not loaded is normal then; no soft reboot is needed.\n\nPersistent root avoids the soft reboot.</string>
-    <string name="persistent_root_guide_open">Open huge-page settings</string>
+    <string name="persistent_root_guide_message">Temporary root does not load the huge-page pool automatically at boot. Only virtual machines that use LEND huge pages need it.\n\nWhen the pool is needed:\n1. Open huge-page management and make sure the module is enabled and loaded; the Available number is not 0.\n2. Wait at least 60 seconds after boot, open the SukiSU reboot menu and choose Soft reboot; or run: su -c /data/adb/ksud soft-reboot\n3. After the UI returns, open huge-page management and check that Available equals Target, then start the virtual machine.\n\nIf Allocate huge pages is Disabled in the virtual-machine settings, it does not use the pool; the home screen hides the pool state and no soft reboot is needed.\n\nPersistent root does not need this step.</string>
+    <string name="persistent_root_guide_open">Open huge-page management</string>
     <string name="settings_persistent_root_title">Root and huge pages</string>
-    <string name="settings_persistent_root_summary">When temp root needs a soft reboot, and when to ignore it</string>
+    <string name="settings_persistent_root_summary">When a soft reboot is needed, and when to ignore it</string>
 
     <string name="home_huge_value">Avail %1$s / target %2$s</string>
     <string name="home_huge_avail">Avail %1$s</string>
-    <string name="home_huge_none">Not loaded</string>
+    <string name="home_huge_none">Not loaded yet</string>
 </resources>

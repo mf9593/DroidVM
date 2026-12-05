@@ -418,6 +418,7 @@
                     </LinearLayout>
 
                     <LinearLayout
+                        android:id="@+id/row_huge"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
@@ -454,6 +455,7 @@
                     </LinearLayout>
 
                     <View
+                        android:id="@+id/divider_huge"
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
                         android:layout_marginTop="12dp"
