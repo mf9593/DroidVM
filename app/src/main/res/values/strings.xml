@@ -497,6 +497,10 @@
     <string name="settings_vm_auto_console_summary">Automatically open the console when a VM is started</string>
     <string name="settings_vm_clear_logs_before_start_title">Clear logs before start</string>
     <string name="settings_vm_clear_logs_before_start_summary">Clear all console logs for the VM before it starts</string>
+    <string name="settings_pin_policy_fix_title">Experimental crosvm pin fallback</string>
+    <string name="settings_pin_policy_fix_summary">GUNYAH_PIN_POLICY=fix: migrate pages the huge-page pool could not serve; may stutter or start slower</string>
+    <string name="settings_pin_policy_fix_on">Experimental pin fallback on. VM starts may be slower.</string>
+    <string name="settings_pin_policy_fix_off">Experimental pin fallback off.</string>
     <string name="settings_optimize_compression_title">Optimize compression</string>
     <string name="settings_optimize_compression_ask">Ask every time</string>
     <string name="disk_compress_none">Uncompressed</string>

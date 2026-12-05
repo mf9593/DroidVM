@@ -492,6 +492,10 @@
     <string name="settings_vm_auto_console_summary">启动虚拟机时自动打开控制台</string>
     <string name="settings_vm_clear_logs_before_start_title">启动前清理日志</string>
     <string name="settings_vm_clear_logs_before_start_summary">启动虚拟机前清理该虚拟机的所有控制台日志</string>
+    <string name="settings_pin_policy_fix_title">crosvm 实验性内存回退</string>
+    <string name="settings_pin_policy_fix_summary">GUNYAH_PIN_POLICY=fix：迁移大页池未覆盖的内存；可能卡顿或启动变慢</string>
+    <string name="settings_pin_policy_fix_on">已开启实验性内存回退：启动可能变慢。</string>
+    <string name="settings_pin_policy_fix_off">已关闭实验性内存回退。</string>
     <string name="settings_optimize_compression_title">优化压缩格式</string>
     <string name="settings_optimize_compression_ask">每次询问</string>
     <string name="disk_compress_none">未压缩</string>

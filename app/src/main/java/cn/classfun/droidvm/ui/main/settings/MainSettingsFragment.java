@@ -85,6 +85,8 @@ public final class MainSettingsFragment extends MainBaseFragment {
     private static final String PREFS_NAME = "droidvm_prefs";
     public static final String KEY_VM_AUTO_CONSOLE = "vm_auto_console";
     public static final String KEY_VM_CLEAR_LOGS_BEFORE_START = "vm_clear_logs_before_start";
+    /** Experimental crosvm fallback: GUNYAH_PIN_POLICY=fix instead of refusing unbacked memory. */
+    public static final String KEY_PIN_POLICY_FIX = "pin_policy_fix";
     public static final String KEY_VM_OPTIMIZE_COMPRESSION = "vm_optimize_compression";
     /** Sentinel for {@link #KEY_VM_OPTIMIZE_COMPRESSION}: prompt on every optimize. */
     public static final String OPTIMIZE_COMPRESSION_ASK = "ask";
@@ -103,6 +105,7 @@ public final class MainSettingsFragment extends MainBaseFragment {
     private TextRowWidget itemDaemonRestart;
     private SwitchRowWidget itemVMAutoConsole;
     private SwitchRowWidget itemVMClearLogsBeforeStart;
+    private SwitchRowWidget itemPinPolicyFix;
     private TextRowWidget itemVMOptimizeCompression;
     private SwitchRowWidget itemOptimizeSdcard;
     private TextRowWidget itemUsbAcmPorts;
@@ -145,11 +148,25 @@ public final class MainSettingsFragment extends MainBaseFragment {
     }
 
     private void bindOnChecked(@NonNull SwitchRowWidget item, String key, boolean def) {
+        bindOnChecked(item, key, def, 0, 0);
+    }
+
+    /**
+     * Same binding, plus a toast for the toggles that need a word of context.
+     * The toast is deliberately non-blocking: an experimental switch must not
+     * interrupt with a dialog every time it is flipped, and its subtitle already
+     * states what it does.
+     */
+    private void bindOnChecked(@NonNull SwitchRowWidget item, String key, boolean def,
+                               @StringRes int onMessage, @StringRes int offMessage) {
         var prefs = requireContext().getSharedPreferences(PREFS_NAME, 0);
         item.setChecked(prefs.getBoolean(key, def));
         item.setOnCheckedChangeListener((btn, checked) -> {
             prefs.edit().putBoolean(key, checked).apply();
             VMEventHandler.sendAppConfig(requireActivity());
+            var message = checked ? onMessage : offMessage;
+            if (message != 0)
+                Toast.makeText(requireContext(), message, LENGTH_SHORT).show();
         });
     }
 
@@ -167,6 +184,7 @@ public final class MainSettingsFragment extends MainBaseFragment {
         itemDaemonRestart = view.findViewById(R.id.item_daemon_restart);
         itemVMAutoConsole = view.findViewById(R.id.item_vm_auto_console);
         itemVMClearLogsBeforeStart = view.findViewById(R.id.item_vm_clear_logs_before_start);
+        itemPinPolicyFix = view.findViewById(R.id.item_pin_policy_fix);
         itemVMOptimizeCompression = view.findViewById(R.id.item_vm_optimize_compression);
         itemOptimizeSdcard = view.findViewById(R.id.item_optimize_sdcard);
         itemUsbAcmPorts = view.findViewById(R.id.item_usb_acm_ports);
@@ -208,6 +226,8 @@ public final class MainSettingsFragment extends MainBaseFragment {
         bindOnClick(itemDaemonRestart, daemon::asyncRestartDaemon);
         bindOnChecked(itemVMAutoConsole, KEY_VM_AUTO_CONSOLE, false);
         bindOnChecked(itemVMClearLogsBeforeStart, KEY_VM_CLEAR_LOGS_BEFORE_START, false);
+        bindOnChecked(itemPinPolicyFix, KEY_PIN_POLICY_FIX, false,
+            R.string.settings_pin_policy_fix_on, R.string.settings_pin_policy_fix_off);
         bindOnClick(itemVMOptimizeCompression, this::showOptimizeCompressionDialog);
         refreshOptimizeCompressionSummary();
         bindOnClick(itemCpuAffinity, this::showCpuAffinityDialog);

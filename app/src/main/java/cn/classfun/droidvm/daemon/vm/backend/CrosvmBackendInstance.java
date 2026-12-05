@@ -17,6 +17,7 @@ import static cn.classfun.droidvm.lib.utils.FileUtils.deleteFile;
 import static cn.classfun.droidvm.lib.utils.StringUtils.fmt;
 import static cn.classfun.droidvm.lib.utils.StringUtils.pathJoin;
 import static cn.classfun.droidvm.lib.utils.ThreadUtils.threadSleep;
+import static cn.classfun.droidvm.ui.main.settings.MainSettingsFragment.KEY_PIN_POLICY_FIX;
 
 import android.net.LocalSocket;
 import android.net.LocalSocketAddress;
@@ -236,6 +237,15 @@ public final class CrosvmBackendInstance extends VMBackendInstance {
                 pathJoin(DATA_DIR, "lib")
             );
             builder.environment("LD_LIBRARY_PATH", libPath);
+            // Experimental settings fallback: crosvm's GH-PIN normally refuses pages the
+            // huge-page reserve did not serve. With fix it migrates them instead, which can
+            // let a temp-root start proceed at the cost of a slower start. A per-VM
+            // crosvm_env entry still wins because that loop runs after this.
+            if (context.appConfig.optBoolean(KEY_PIN_POLICY_FIX, false)) {
+                builder.environment("GUNYAH_PIN_POLICY", "fix");
+                Daemon.debugLog(
+                    "CrosvmBackendInstance: experimental GUNYAH_PIN_POLICY=fix enabled");
+            }
             // Allow custom env vars via "crosvm_env": ["KEY=VALUE", ...]
             config.item.opt("crosvm_env", DataItem.newArray()).forEach(e -> {
                 var kv = e.getValue().asString();
