@@ -30,7 +30,6 @@ import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
-import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.util.concurrent.CountDownLatch;
@@ -84,7 +83,8 @@ public final class MainHomeFragment extends MainBaseFragment
     private static final int ROOT_DENIED = 2;
     private static final int ROOT_NO_MODE = 3;
     private static int rootState = ROOT_UNKNOWN;
-    private static long rootModeCheckedAt;
+    private static long lateLoadCheckedAt;
+    private static boolean lateLoadMode;
     private static boolean rootWarning;
     private static String virtLabel = null;
     private static boolean virtAvailable = false;
@@ -303,39 +303,41 @@ public final class MainHomeFragment extends MainBaseFragment
     }
 
     /**
-     * SukiSU's temporary-root mode can have the huge-page module enabled but not mounted at
-     * boot (ksud module list: enabled=true, mount=false). In that state the Gunyah pool is
-     * not reserved and a VM start ends in GH-PIN/MEM_ACCEPT; surface that before the user
-     * retries into a black screen. Only queries SukiSU when it is present; Magisk/KernelSU
-     * paths simply report no warning.
+     * SukiSU late-load root (temporary root) does not run module post-fs-data at boot, so
+     * gh-hugepage-reserve cannot reserve the 2 MB pool in the boot window. Warn only while
+     * the pool is actually short: a late-load device that already did the module's soft
+     * reboot has a full pool, and a warning then would be noise. {@code ksud debug info} is
+     * the reliable late-load signal. {@code module list}'s {@code mount} field is not: it
+     * only reports whether the module has a {@code system/} overlay, which this
+     * script-only module never has.
      */
     private static synchronized void loadRootModeWarning() {
         if (rootState != ROOT_GRANTED) {
+            lateLoadMode = false;
             rootWarning = false;
             return;
         }
+        rootWarning = isLateLoadMode()
+            && (hugeAvailPages < 0 || (hugeWantPages > 0 && hugeAvailPages < hugeWantPages));
+    }
+
+    /** Cached for 30 s; one ksud round trip, not one per 3 s home refresh. */
+    private static boolean isLateLoadMode() {
         long now = SystemClock.elapsedRealtime();
-        if (rootModeCheckedAt != 0 && now - rootModeCheckedAt < 30_000) return;
-        rootModeCheckedAt = now;
-        rootWarning = false;
+        if (lateLoadCheckedAt != 0 && now - lateLoadCheckedAt < 30_000) return lateLoadMode;
+        lateLoadCheckedAt = now;
+        lateLoadMode = false;
         try {
-            var result = RunUtils.runQuiet(
-                "id -u; if [ -x /data/adb/ksud ]; then /data/adb/ksud module list 2>/dev/null; fi");
-            var out = result.getOutString();
-            int start = out.indexOf('[');
-            if (start < 0) return;
-            var modules = new JSONArray(out.substring(start));
-            for (int i = 0; i < modules.length(); i++) {
-                var module = modules.optJSONObject(i);
-                if (module == null
-                    || !"gh-hugepage-reserve".equals(module.optString("id"))) continue;
-                rootWarning = "false".equals(module.optString("mount"))
-                    && module.optBoolean("enabled", true);
-                return;
+            var out = RunUtils.runQuiet(
+                "/data/adb/ksud debug info 2>/dev/null").getOutString();
+            for (var line : out.split("\n")) {
+                if (!line.trim().equals("late_load: true")) continue;
+                lateLoadMode = true;
+                break;
             }
         } catch (Exception ignored) {
-            rootWarning = false;
         }
+        return lateLoadMode;
     }
 
     /**

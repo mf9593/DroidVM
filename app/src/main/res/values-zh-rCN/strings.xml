@@ -1714,13 +1714,13 @@
     <string name="logs_not_found_message_running">守护进程正在运行，但日志文件尚未生成。请启动一次 VM 或稍后重试。</string>
     <string name="home_release_no_apps">已清理后台，当前可用 %1$s。剩余内存主要被系统或开发进程占用，无法安全强制停止。</string>
     <string name="home_runtime_huge">大页池</string>
-    <string name="home_root_warning_title">临时 root：大页模块未在开机挂载</string>
-    <string name="home_root_warning_msg">模块已启用但未在 boot 挂载。Windows VM 可能黑屏，点此查看持久 root 说明。</string>
-    <string name="persistent_root_guide_title">持久 root 与大页模块</string>
-    <string name="persistent_root_guide_message">SukiSU 的 temporary-root 不会在开机时挂载模块，gh-hugepage-reserve 无法预留 2 MB 大页池。Gunyah Windows VM 会因此报 GH-PIN/MEM_ACCEPT 并黑屏。\n\n处理步骤：\n1. 将 SukiSU Ultra 切换为持久 root（LKM/KernelSU），或使用 Magisk/KernelSU，并确保模块在 boot 挂载。\n2. 安装并启用 gh-hugepage-reserve v12（github.com/Droid-VM/gh-hugepage-reserve）。\n3. 重启后确认 ksud module list 的 mount=true、load.log 已更新、lsmod 有 gh_hugepage_reserve、pool_avail > 0。\n4. 在 HugePageActivity 设置 4G、关闭 CMA、点保存；保持 boot_acquire=3。\n\n导入和 App 管理不需要 root；启动 VM 才需要这个池。</string>
+    <string name="home_root_warning_title">临时 root（late-load）：大页池不足</string>
+    <string name="home_root_warning_msg">late-load 不会在开机时执行模块脚本，大页池未在开机窗口预留。点此查看软重启预留步骤。</string>
+    <string name="persistent_root_guide_title">Root 与大页</string>
+    <string name="persistent_root_guide_message">SukiSU 的临时 root（late-load）不会在开机时执行模块的 post-fs-data，gh-hugepage-reserve 无法在开机窗口预留 2 MB 大页池。模块已为这种情况提供软重启路径：Android 用户空间重启，内核和已加载的 .ko 保持不动，post-fs-data 会在没有 GUI 的空闲内存窗口里执行 acquire。\n\n步骤：\n1. 在 HugePageActivity 打开「高级设置」，设 boot_acquire=3、boot_acquire_runs=2、boot_acquire_wait=20；只有池子到不了目标时才调低 system_reserve_mb（连点该行 10 次）。\n2. 确认模块已启用并已加载，HugePageActivity 能看到 pool_avail。\n3. 开机满 60 秒后（模块 30 秒后才会清掉崩溃标记），用 SukiSU 的重启菜单选「软重启」，或执行：su -c /data/adb/ksud soft-reboot\n4. 界面回来后打开 HugePageActivity，确认 pool_avail == pool_want、acquire_active=0，然后立刻启动 VM。\n5. 硬重启会卸载 .ko；重新加载 root 后再重复。持久 root（LKM/KernelSU，开机执行模块脚本）可以省掉软重启。\n\n导入和 App 管理不需要 root；启动 VM 才需要这个池。</string>
     <string name="persistent_root_guide_open">打开大页设置</string>
-    <string name="settings_persistent_root_title">持久 root 与大页</string>
-    <string name="settings_persistent_root_summary">临时 root 为什么不能启动 Windows VM</string>
+    <string name="settings_persistent_root_title">Root 与大页</string>
+    <string name="settings_persistent_root_summary">临时 root：用软重启预留大页</string>
 
     <string name="home_huge_value">可用 %1$s / 目标 %2$s</string>
     <string name="home_huge_avail">可用 %1$s</string>
