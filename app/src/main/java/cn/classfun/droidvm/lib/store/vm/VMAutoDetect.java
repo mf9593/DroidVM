@@ -11,6 +11,7 @@ import android.content.Context;
 import android.util.Log;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 
 import java.io.File;
 import java.util.ArrayList;
@@ -42,9 +43,10 @@ public final class VMAutoDetect {
 
     /**
      * Scans the shared directory for disk images and adds new VM configs for any
-     * that are not already referenced. Returns the list of newly added configs.
+     * that are not already referenced. Returns the configs the caller must reload:
+     * newly added VMs and existing VMs whose missing disk was repaired.
      *
-     * <p>The store is saved if any new VMs were added.</p>
+     * <p>The store is saved if anything was added or repaired.</p>
      */
     @NonNull
     public static List<VMConfig> scanAndImport(
@@ -84,6 +86,23 @@ public final class VMAutoDetect {
                     continue;
                 }
 
+                // A disk inside an existing VM's folder is that VM's disk, not a
+                // new VM. When the configured path was renamed, adopt the only
+                // image in the folder instead of creating a "(2)" copy; otherwise
+                // skip it so the broken VM stays visible and editable.
+                var adopted = adoptMissingDisk(store, diskFile, absPath);
+                if (adopted != null) {
+                    // Include it in the returned list so the caller refreshes its
+                    // in-memory copy; the next vm_modify then carries the new path.
+                    result.add(adopted);
+                    modified = true;
+                    continue;
+                }
+                if (belongsToExistingVM(store, diskFile)) {
+                    Log.i(TAG, "Skipping disk inside an existing VM folder: " + absPath);
+                    continue;
+                }
+
                 Log.i(TAG, "Importing disk image as new VM: " + absPath);
                 var config = createVMForDisk(context, store, diskFile, absPath);
                 store.add(config);
@@ -120,6 +139,71 @@ public final class VMAutoDetect {
         } catch (Exception ignored) {
             return path;
         }
+    }
+
+    /**
+     * Repairs the common "I renamed/replaced the disk" case without creating a
+     * duplicate VM: a VM named after the folder has exactly one disk entry whose
+     * path no longer exists, and the folder now contains exactly one image. That
+     * one image is almost certainly the same VM's disk, so point the VM at it.
+     * Anything less certain is left to the user (and {@link #belongsToExistingVM}).
+     */
+    @Nullable
+    private static VMConfig adoptMissingDisk(
+        @NonNull VMStore store,
+        @NonNull File diskFile,
+        @NonNull String absPath
+    ) {
+        var parent = diskFile.getParentFile();
+        if (parent == null) return null;
+        var vm = store.findByName(parent.getName());
+        if (vm == null) return null;
+        var disks = vm.item.opt("disks", (DataItem) null);
+        if (disks == null || !disks.is(DataItem.Type.ARRAY) || disks.size() != 1)
+            return null;
+        var disk = disks.get(0);
+        var current = disk.optString("path", "");
+        if (current.isEmpty() || new File(current).exists()) return null;
+        var currentParent = new File(current).getParentFile();
+        if (currentParent == null
+            || !canonicalPath(currentParent.getAbsolutePath())
+                .equals(canonicalPath(parent.getAbsolutePath())))
+            return null;
+        if (findDiskImages(parent).size() != 1) return null;
+        disk.set("path", absPath);
+        if (disk.optString("cache", "").isEmpty()) disk.set("cache", "writeback");
+        Log.i(TAG, "Adopted missing disk for VM '" + vm.getName() + "': " + absPath);
+        return vm;
+    }
+
+    /**
+     * Whether this disk lives in a folder that already belongs to a VM: either
+     * the folder name is a VM name, or another VM has a disk in the same folder.
+     * Such a disk is an extra disk of that VM, not a new VM.
+     */
+    private static boolean belongsToExistingVM(
+        @NonNull VMStore store,
+        @NonNull File diskFile
+    ) {
+        var parent = diskFile.getParentFile();
+        if (parent == null) return false;
+        var parentPath = canonicalPath(parent.getAbsolutePath());
+        var parentName = parent.getName();
+        for (int i = 0; i < store.size(); i++) {
+            var vm = store.get(i);
+            if (parentName.equals(vm.getName())) return true;
+            var disks = vm.item.opt("disks", (DataItem) null);
+            if (disks == null || !disks.is(DataItem.Type.ARRAY)) continue;
+            for (var iter : disks) {
+                var path = iter.getValue().optString("path", "");
+                if (path.isEmpty()) continue;
+                var vmParent = new File(path).getParentFile();
+                if (vmParent != null
+                    && parentPath.equals(canonicalPath(vmParent.getAbsolutePath())))
+                    return true;
+            }
+        }
+        return false;
     }
 
     private static List<File> findDiskImages(@NonNull File dir) {
