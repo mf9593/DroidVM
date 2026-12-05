@@ -5,9 +5,11 @@ package cn.classfun.droidvm.ui.vm.display.base;
 
 import android.app.Activity;
 import android.content.BroadcastReceiver;
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.content.ServiceConnection;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.RemoteException;
@@ -16,9 +18,12 @@ import android.util.Log;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import com.topjohnwu.superuser.ipc.RootService;
+
 import java.util.UUID;
 
 import cn.classfun.droidvm.display.INativeDisplayRootService;
+import cn.classfun.droidvm.display.NativeDisplayRootService;
 import cn.classfun.droidvm.lib.store.vm.NativeDisplay;
 
 /**
@@ -51,6 +56,10 @@ public final class DaemonDisplayAttach {
     private INativeDisplayRootService service;
     private boolean receiverRegistered;
     private boolean attached;
+    /** libsu root-process broker; the in-process daemon cannot look up crosvm's service. */
+    @Nullable
+    private ServiceConnection rootConnection;
+    private boolean rootBound;
 
     private final BroadcastReceiver receiver = new BroadcastReceiver() {
         @Override
@@ -85,7 +94,38 @@ public final class DaemonDisplayAttach {
         activity.registerReceiver(receiver,
             new IntentFilter(NativeDisplay.BINDER_BROADCAST_ACTION), Context.RECEIVER_EXPORTED);
         receiverRegistered = true;
+        bindRootService();
         request(MAX_ATTEMPTS);
+    }
+
+    /**
+     * Bind the root-process broker. The daemon runs in-process as the app UID on Android 17 and
+     * can neither lookup crosvm's servicemanager entry nor broadcast a real broker binder, so
+     * this is the path native display actually needs; the daemon broadcast remains as fallback
+     * for builds where the standalone root daemon works.
+     */
+    private void bindRootService() {
+        if (rootBound) return;
+        rootConnection = new ServiceConnection() {
+            @Override
+            public void onServiceConnected(ComponentName name, IBinder binder) {
+                mainHandler.post(() -> onBinderReceived(binder));
+            }
+
+            @Override
+            public void onServiceDisconnected(ComponentName name) {
+                mainHandler.post(listener::onLost);
+            }
+        };
+        try {
+            RootService.bind(new Intent(activity, NativeDisplayRootService.class), rootConnection);
+            rootBound = true;
+            Log.i(TAG, "binding native-display root service");
+        } catch (Throwable t) {
+            rootBound = false;
+            rootConnection = null;
+            Log.w(TAG, "native-display root service bind failed", t);
+        }
     }
 
     /** The broker binder, or null before attach / after the daemon died. */
@@ -101,6 +141,15 @@ public final class DaemonDisplayAttach {
             } catch (Exception ignored) {
             }
             receiverRegistered = false;
+        }
+        if (rootBound) {
+            try {
+                RootService.unbind(rootConnection);
+            } catch (Throwable t) {
+                Log.w(TAG, "native-display root service unbind failed", t);
+            }
+            rootBound = false;
+            rootConnection = null;
         }
         if (service != null) {
             try {
