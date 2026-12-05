@@ -40,6 +40,14 @@
                     android:text="@string/hugepage_title" />
 
                 <cn.classfun.droidvm.ui.widgets.row.TextRowWidget
+                    android:id="@+id/item_persistent_root"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:icon="@drawable/ic_shield"
+                    android:subtitle="@string/settings_persistent_root_summary"
+                    android:text="@string/settings_persistent_root_title" />
+
+                <cn.classfun.droidvm.ui.widgets.row.TextRowWidget
                     android:id="@+id/item_kernel_modules"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"

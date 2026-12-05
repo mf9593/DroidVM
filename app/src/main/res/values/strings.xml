@@ -1773,6 +1773,14 @@
     <string name="logs_not_found_message_running">The daemon is running, but no log file has been written yet. Start a VM or try again later.</string>
     <string name="home_release_no_apps">Background apps were cleared; %1$s available. The remaining memory is held by system or development processes that cannot be force-stopped safely.</string>
     <string name="home_runtime_huge">Huge-page pool</string>
+    <string name="home_root_warning_title">Temporary root: huge-page module is not mounted</string>
+    <string name="home_root_warning_msg">The module is enabled but was not mounted at boot. A Windows VM may start with a black screen. Tap for persistent-root instructions.</string>
+    <string name="persistent_root_guide_title">Persistent root and huge pages</string>
+    <string name="persistent_root_guide_message">SukiSU temporary-root does not mount modules at boot, so gh-hugepage-reserve cannot reserve the 2 MB pool. A Gunyah Windows VM then fails with GH-PIN/MEM_ACCEPT and a black screen.\n\nTo fix:\n1. Switch SukiSU Ultra to persistent root (LKM/KernelSU), or use Magisk/KernelSU with modules mounted at boot.\n2. Install and enable gh-hugepage-reserve v12 (github.com/Droid-VM/gh-hugepage-reserve).\n3. Reboot, then verify ksud module list shows mount=true, load.log is updated, lsmod has gh_hugepage_reserve, and pool_avail is above 0.\n4. In HugePageActivity set 4G, turn CMA off, tap Save; keep boot_acquire=3.\n\nImport and app management work without root; starting a VM needs this pool.</string>
+    <string name="persistent_root_guide_open">Open huge-page settings</string>
+    <string name="settings_persistent_root_title">Persistent root &amp; huge pages</string>
+    <string name="settings_persistent_root_summary">Why temporary root cannot start a Windows VM</string>
+
     <string name="home_huge_value">Avail %1$s / target %2$s</string>
     <string name="home_huge_avail">Avail %1$s</string>
     <string name="home_huge_none">Not loaded</string>

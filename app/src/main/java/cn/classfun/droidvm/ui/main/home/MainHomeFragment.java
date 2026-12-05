@@ -30,6 +30,7 @@ import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
+import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.util.concurrent.CountDownLatch;
@@ -51,6 +52,7 @@ import cn.classfun.droidvm.lib.utils.MemoryUtils;
 import cn.classfun.droidvm.lib.utils.RunUtils;
 import cn.classfun.droidvm.ui.main.base.MainBaseFragment;
 import cn.classfun.droidvm.ui.main.settings.MainSettingsFragment;
+import cn.classfun.droidvm.ui.main.settings.PersistentRootGuide;
 import cn.classfun.droidvm.ui.update.UpdateDialog;
 import cn.classfun.droidvm.ui.update.UpdateInfo;
 import cn.classfun.droidvm.ui.update.VersionCheck;
@@ -82,6 +84,8 @@ public final class MainHomeFragment extends MainBaseFragment
     private static final int ROOT_DENIED = 2;
     private static final int ROOT_NO_MODE = 3;
     private static int rootState = ROOT_UNKNOWN;
+    private static long rootModeCheckedAt;
+    private static boolean rootWarning;
     private static String virtLabel = null;
     private static boolean virtAvailable = false;
     private static boolean virtHardware = false;
@@ -91,6 +95,7 @@ public final class MainHomeFragment extends MainBaseFragment
     private static long hugeCheckedAt = 0;
     private static final long HUGE_POOL_TTL_MS = 5000;
     private MaterialCardView cardUpdate;
+    private MaterialCardView cardRootWarning;
     private TextView tvUpdateMessage;
     private UpdateInfo pendingUpdateInfo;
     private VMStore vmStore;
@@ -136,6 +141,8 @@ public final class MainHomeFragment extends MainBaseFragment
         defaultRuntimeColor = tvRootStatus.getCurrentTextColor();
         tvUpdateMessage = view.findViewById(R.id.tv_update_message);
         cardUpdate = view.findViewById(R.id.card_update);
+        cardRootWarning = view.findViewById(R.id.card_root_warning);
+        cardRootWarning.setOnClickListener(v -> PersistentRootGuide.show(requireContext()));
         vmStore = new VMStore();
         diskStore = new DiskStore();
         networkStore = new NetworkStore();
@@ -291,6 +298,44 @@ public final class MainHomeFragment extends MainBaseFragment
         loadHugePageStatus();
         data.hugeAvailPages = hugeAvailPages;
         data.hugeWantPages = hugeWantPages;
+        loadRootModeWarning();
+        data.rootWarning = rootWarning;
+    }
+
+    /**
+     * SukiSU's temporary-root mode can have the huge-page module enabled but not mounted at
+     * boot (ksud module list: enabled=true, mount=false). In that state the Gunyah pool is
+     * not reserved and a VM start ends in GH-PIN/MEM_ACCEPT; surface that before the user
+     * retries into a black screen. Only queries SukiSU when it is present; Magisk/KernelSU
+     * paths simply report no warning.
+     */
+    private static synchronized void loadRootModeWarning() {
+        if (rootState != ROOT_GRANTED) {
+            rootWarning = false;
+            return;
+        }
+        long now = SystemClock.elapsedRealtime();
+        if (rootModeCheckedAt != 0 && now - rootModeCheckedAt < 30_000) return;
+        rootModeCheckedAt = now;
+        rootWarning = false;
+        try {
+            var result = RunUtils.runQuiet(
+                "id -u; if [ -x /data/adb/ksud ]; then /data/adb/ksud module list 2>/dev/null; fi");
+            var out = result.getOutString();
+            int start = out.indexOf('[');
+            if (start < 0) return;
+            var modules = new JSONArray(out.substring(start));
+            for (int i = 0; i < modules.length(); i++) {
+                var module = modules.optJSONObject(i);
+                if (module == null
+                    || !"gh-hugepage-reserve".equals(module.optString("id"))) continue;
+                rootWarning = "false".equals(module.optString("mount"))
+                    && module.optBoolean("enabled", true);
+                return;
+            }
+        } catch (Exception ignored) {
+            rootWarning = false;
+        }
     }
 
     /**
@@ -421,6 +466,8 @@ public final class MainHomeFragment extends MainBaseFragment
     public void updateSummaryView() {
         if (!isAdded()) return;
         var ctx = requireContext();
+        if (cardRootWarning != null)
+            cardRootWarning.setVisibility(data.rootWarning ? View.VISIBLE : View.GONE);
         tvDaemonStatus.setText(data.daemonRunning ?
             R.string.home_card_daemon_running :
             R.string.home_card_daemon_stopped);
@@ -562,6 +609,7 @@ public final class MainHomeFragment extends MainBaseFragment
         String virtLabel = "";
         boolean virtAvailable = false;
         boolean virtHardware = false;
+        boolean rootWarning = false;
         long hugeAvailPages = -1;
         long hugeWantPages = -1;
     }

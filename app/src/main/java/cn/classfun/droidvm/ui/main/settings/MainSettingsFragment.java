@@ -117,6 +117,7 @@ public final class MainSettingsFragment extends MainBaseFragment {
     private TextRowWidget itemPrivacy;
     private TextRowWidget itemApiManager;
     private TextRowWidget itemHugepageReserve;
+    private TextRowWidget itemPersistentRoot;
     private TextRowWidget itemKernelModules;
     private TextRowWidget itemExportConfig;
     private TextRowWidget itemImportConfig;
@@ -180,6 +181,7 @@ public final class MainSettingsFragment extends MainBaseFragment {
         itemPrivacy = view.findViewById(R.id.item_privacy);
         itemApiManager = view.findViewById(R.id.item_api_manager);
         itemHugepageReserve = view.findViewById(R.id.item_hugepage_reserve);
+        itemPersistentRoot = view.findViewById(R.id.item_persistent_root);
         itemKernelModules = view.findViewById(R.id.item_kernel_modules);
         itemExportConfig = view.findViewById(R.id.item_export_config);
         itemImportConfig = view.findViewById(R.id.item_import_config);
@@ -222,6 +224,7 @@ public final class MainSettingsFragment extends MainBaseFragment {
         bindOnClick(itemPrivacy, this::showPrivacyPolicy);
         bindOnClick(itemApiManager, this::showApiManager);
         bindOnClick(itemHugepageReserve, this::showHugePageReserve);
+        bindOnClick(itemPersistentRoot, () -> PersistentRootGuide.show(requireContext()));
         bindOnClick(itemKernelModules, this::showKernelModules);
         bindOnClick(itemExportConfig, this::exportConfig);
         bindOnClick(itemImportConfig, this::importConfig);
