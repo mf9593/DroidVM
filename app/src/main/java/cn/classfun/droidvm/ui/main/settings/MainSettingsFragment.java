@@ -515,10 +515,15 @@ public final class MainSettingsFragment extends MainBaseFragment {
             getString(R.string.settings_open_source_changes),
             getString(R.string.settings_open_source_todo),
             getString(R.string.settings_open_source_changelog),
+            getString(R.string.settings_open_source_build),
         };
         new MaterialAlertDialogBuilder(requireContext())
             .setTitle(R.string.settings_open_source_title)
             .setItems(items, (dialog, which) -> {
+                if (which == 5) {
+                    showBuildInfo();
+                    return;
+                }
                 String url;
                 switch (which) {
                     case 0: url = GITHUB_REPO_URL; break;
@@ -530,6 +535,15 @@ public final class MainSettingsFragment extends MainBaseFragment {
                 startActivity(new Intent(ACTION_VIEW, Uri.parse(url)));
             })
             .setNegativeButton(android.R.string.cancel, null)
+            .show();
+    }
+
+    private void showBuildInfo() {
+        new MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.settings_open_source_build)
+            .setMessage(getString(R.string.settings_open_source_build_message,
+                BuildConfig.VERSION_NAME))
+            .setPositiveButton(android.R.string.ok, null)
             .show();
     }
 
