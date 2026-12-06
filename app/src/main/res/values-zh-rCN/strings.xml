@@ -142,11 +142,11 @@
     <string name="vm_exit_no_logs">无可用日志。</string>
     <string name="vm_exit_see_more">查看更多</string>
     <string name="vm_exit_gunyah_busy_title">虚拟机"%1$s"需要整机重启</string>
-    <string name="vm_exit_gunyah_busy_message">Gunyah 资源管理器还留着上一次虚拟机的状态（MEM_ACCEPT EBUSY），所以这次虚拟机没有真正启动。\n\n软重启只重启 Android 界面，清不掉 Gunyah；请关机再开机（整机重启），然后再启动虚拟机。\n\n日志：</string>
-    <string name="vm_exit_gunyah_busy_toast">虚拟机"%1$s"：Gunyah 残留状态，软重启无效，请整机重启后再启动。</string>
+    <string name="vm_exit_gunyah_busy_message">Gunyah 资源管理器还留着上一次虚拟机的状态（MEM_ACCEPT EBUSY，退出码 %1$d），所以这次虚拟机没有真正启动。\n\n软重启只重启 Android 界面，清不掉 Gunyah；请关机再开机（整机重启），然后再启动虚拟机。\n\n日志：</string>
+    <string name="vm_exit_gunyah_busy_toast">虚拟机"%1$s"：Gunyah 残留状态（退出码 %2$d），软重启无效，请整机重启后再启动。</string>
     <string name="vm_exit_gunyah_memory_title">虚拟机"%1$s"内存共享失败</string>
-    <string name="vm_exit_gunyah_memory_message">虚拟机内存没能成功共享给 Gunyah（SHIM 超时或被拒绝），常见原因是宿主内存不足或 Gunyah 残留状态。\n\n先关闭其他 App 释放内存再试；如果反复出现，请关机再开机（整机重启）。软重启无效。\n\n日志：</string>
-    <string name="vm_exit_gunyah_memory_toast">虚拟机"%1$s"：Gunyah 内存共享失败，先释放内存，必要时整机重启。</string>
+    <string name="vm_exit_gunyah_memory_message">虚拟机内存没能成功共享给 Gunyah（SHIM 超时或被拒绝，退出码 %1$d），常见原因是宿主内存不足或 Gunyah 残留状态。\n\n先关闭其他 App 释放内存再试；如果反复出现，请关机再开机（整机重启）。软重启无效。\n\n日志：</string>
+    <string name="vm_exit_gunyah_memory_toast">虚拟机"%1$s"：Gunyah 内存共享失败（退出码 %2$d），先释放内存，必要时整机重启。</string>
 
     <string name="vm_info_start">启动</string>
     <string name="vm_info_stop">停止</string>
@@ -1728,6 +1728,8 @@
     <string name="home_root_warning_msg">这个虚拟机使用大页 LEND 模式，但大页池还没准备好。点这里看看需要怎么做。</string>
     <string name="home_gunyah_warning_title">上次启动被 Gunyah 拒绝</string>
     <string name="home_gunyah_warning_msg">Gunyah 还留着上一次虚拟机的状态（MEM_ACCEPT EBUSY）。软重启无效，请关机再开机（整机重启）后再启动虚拟机。</string>
+    <string name="home_gunyah_warning_detail">错误：%1$s</string>
+    <string name="home_gunyah_warning_detail_code">错误：%1$s · 退出码 %2$d</string>
     <string name="home_gunyah_warning_dismissed">已隐藏提示；请整机重启后再启动虚拟机。</string>
     <string name="persistent_root_guide_title">临时 root 与大页</string>
     <string name="persistent_root_guide_message">临时 root 不会在开机时自动加载大页池。只有使用大页 LEND 模式的虚拟机才需要它。\n\n软重启只重启 Android 界面，并让大页模块重新加载；它解决的是「大页池没准备好」。它不会清掉 Gunyah 的残留状态——那种情况必须整机重启。\n\n需要大页池时，按下面做：\n1. 打开大页管理，确认大页模块已启用并加载，页面上的「可用」不是 0。\n2. 开机满 60 秒后，打开 SukiSU 的重启菜单，选择「软重启」；也可以执行：su -c /data/adb/ksud soft-reboot\n3. 界面回来后，打开大页管理，确认「可用」和「目标」一样大，再启动虚拟机。\n\n如果虚拟机设置里的「预分配大页」选的是「禁用」，它不使用大页池；这时首页不显示大页池状态，也不需要软重启。\n\n使用持久 root 就不需要这一步。</string>

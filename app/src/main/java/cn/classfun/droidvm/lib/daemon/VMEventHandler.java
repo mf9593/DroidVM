@@ -181,9 +181,7 @@ public final class VMEventHandler implements
         }
         var dialog = new MaterialAlertDialogBuilder(act)
             .setTitle(act.getString(titleRes, vmName))
-            .setMessage(kind == VMExitDiagnosis.Kind.NONE
-                ? act.getString(messageRes, exitCode)
-                : act.getString(messageRes))
+            .setMessage(act.getString(messageRes, exitCode))
             .setView(R.layout.dialog_logs)
             .setPositiveButton(R.string.vm_exit_see_more, btnSeeMore)
             .show();
@@ -234,15 +232,20 @@ public final class VMEventHandler implements
             if (event.equals("exited")) {
                 int exitCode = data.optInt("exit_code", -1);
                 if (exitCode != 0 && VMExitDiagnosis.classify(data.optString("stdio", ""))
-                    == VMExitDiagnosis.Kind.GUNYAH_BUSY)
-                    GunyahWarningStore.recordBusy(appContext);
+                    == VMExitDiagnosis.Kind.GUNYAH_BUSY) {
+                    GunyahWarningStore.recordBusy(appContext, "MEM_ACCEPT (error 0x15)",
+                        data.optString("vm_id", ""), vmName);
+                    GunyahWarningStore.recordExitCode(appContext, exitCode);
+                }
                 if (foregroundCallback.isEmpty() || !isAppInForeground())
                     showExitNotification(vmId, vmName, exitCode, data);
                 callOnVmExited(vmId, vmName, exitCode, data);
             } else if (event.equals("gunyah_busy")) {
                 // The stderr reader fires this as soon as the resource manager refuses the
                 // parcel; the process may then hang in D state and never reach "exited".
-                GunyahWarningStore.recordBusy(appContext);
+                GunyahWarningStore.recordBusy(appContext,
+                    data.optString("detail", "MEM_ACCEPT (error 0x15)"),
+                    data.optString("vm_id", ""), vmName);
             } else if (event.equals("rebooting")) {
                 queueActivityTask(act -> Toast.makeText(
                     act, act.getString(R.string.vm_rebooting, vmName), LENGTH_SHORT

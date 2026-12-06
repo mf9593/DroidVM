@@ -102,6 +102,7 @@ public final class MainHomeFragment extends MainBaseFragment
     private MaterialCardView cardUpdate;
     private MaterialCardView cardRootWarning;
     private MaterialCardView cardGunyahWarning;
+    private TextView tvGunyahDetail;
     private TextView tvUpdateMessage;
     private UpdateInfo pendingUpdateInfo;
     private VMStore vmStore;
@@ -152,6 +153,7 @@ public final class MainHomeFragment extends MainBaseFragment
         cardRootWarning = view.findViewById(R.id.card_root_warning);
         cardRootWarning.setOnClickListener(v -> PersistentRootGuide.show(requireContext()));
         cardGunyahWarning = view.findViewById(R.id.card_gunyah_warning);
+        tvGunyahDetail = view.findViewById(R.id.tv_gunyah_detail);
         cardGunyahWarning.setOnClickListener(v -> {
             GunyahWarningStore.clear(requireContext());
             data.gunyahWarning = false;
@@ -317,7 +319,10 @@ public final class MainHomeFragment extends MainBaseFragment
         data.hugeNeeded = anyVmNeedsHugepagePool();
         loadRootModeWarning();
         data.rootWarning = rootWarning;
-        data.gunyahWarning = GunyahWarningStore.isBusy(ctx);
+        var gunyahWarning = GunyahWarningStore.getWarning(ctx);
+        data.gunyahWarning = gunyahWarning != null;
+        data.gunyahDetail = gunyahWarning != null ? gunyahWarning.detail : "";
+        data.gunyahExitCode = gunyahWarning != null ? gunyahWarning.exitCode : -1;
     }
 
     /**
@@ -511,8 +516,20 @@ public final class MainHomeFragment extends MainBaseFragment
             dividerHuge.setVisibility(data.hugeNeeded ? View.VISIBLE : View.GONE);
         if (cardRootWarning != null)
             cardRootWarning.setVisibility(data.rootWarning ? View.VISIBLE : View.GONE);
-        if (cardGunyahWarning != null)
+        if (cardGunyahWarning != null) {
             cardGunyahWarning.setVisibility(data.gunyahWarning ? View.VISIBLE : View.GONE);
+            if (tvGunyahDetail != null) {
+                if (data.gunyahWarning && !data.gunyahDetail.isEmpty()) {
+                    tvGunyahDetail.setVisibility(View.VISIBLE);
+                    tvGunyahDetail.setText(data.gunyahExitCode >= 0
+                        ? getString(R.string.home_gunyah_warning_detail_code,
+                            data.gunyahDetail, data.gunyahExitCode)
+                        : getString(R.string.home_gunyah_warning_detail, data.gunyahDetail));
+                } else {
+                    tvGunyahDetail.setVisibility(View.GONE);
+                }
+            }
+        }
         tvDaemonStatus.setText(data.daemonRunning ?
             R.string.home_card_daemon_running :
             R.string.home_card_daemon_stopped);
@@ -657,6 +674,8 @@ public final class MainHomeFragment extends MainBaseFragment
         boolean virtHardware = false;
         boolean rootWarning = false;
         boolean gunyahWarning = false;
+        String gunyahDetail = "";
+        int gunyahExitCode = -1;
         long hugeAvailPages = -1;
         long hugeWantPages = -1;
     }

@@ -766,7 +766,12 @@ public final class VMInstance extends VMConfig {
                         gunyahBusyReported = true;
                         // Tell the UI now: the process can stay in D state after this line and
                         // never deliver the exit event the home card would otherwise wait for.
-                        fireEvent("gunyah_busy", null);
+                        try {
+                            var extra = new JSONObject();
+                            extra.put("detail", "MEM_ACCEPT (error 0x15)");
+                            fireEvent("gunyah_busy", extra);
+                        } catch (JSONException ignored) {
+                        }
                     }
                 }
                 // TEMP DIAGNOSTIC: surface crosvm (and guest) text on the stderr stream into
