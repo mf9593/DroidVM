@@ -66,14 +66,20 @@ public final class ProcessUtils {
     @Nullable
     public static String shellReadProcessState(int pid) {
         try {
-            var stat = shellReadFile(fmt("/proc/%d/stat", pid));
-            int close = stat.lastIndexOf(')');
-            if (close < 0 || close + 2 >= stat.length()) return null;
-            return stat.substring(close + 2, close + 3);
+            return parseProcState(shellReadFile(fmt("/proc/%d/stat", pid)));
         } catch (Exception e) {
             Log.w(TAG, fmt("Failed to read proc state for %d", pid), e);
             return null;
         }
+    }
+
+    /** Parses the one-letter state from a {@code /proc/<pid>/stat} line, or null if malformed. */
+    @Nullable
+    static String parseProcState(@Nullable String stat) {
+        if (stat == null) return null;
+        int close = stat.lastIndexOf(')');
+        if (close < 0 || close + 2 >= stat.length()) return null;
+        return stat.substring(close + 2, close + 3);
     }
 
     public static boolean shellKillProcess(int pid, int signal) {
