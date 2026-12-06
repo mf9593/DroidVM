@@ -141,6 +141,12 @@
     <string name="vm_exit_dialog_message">虚拟机以退出码 %1$d 退出。\n\n日志：</string>
     <string name="vm_exit_no_logs">无可用日志。</string>
     <string name="vm_exit_see_more">查看更多</string>
+    <string name="vm_exit_gunyah_busy_title">虚拟机"%1$s"需要整机重启</string>
+    <string name="vm_exit_gunyah_busy_message">Gunyah 资源管理器还留着上一次虚拟机的状态（MEM_ACCEPT EBUSY），所以这次虚拟机没有真正启动。\n\n软重启只重启 Android 界面，清不掉 Gunyah；请关机再开机（整机重启），然后再启动虚拟机。\n\n日志：</string>
+    <string name="vm_exit_gunyah_busy_toast">虚拟机"%1$s"：Gunyah 残留状态，软重启无效，请整机重启后再启动。</string>
+    <string name="vm_exit_gunyah_memory_title">虚拟机"%1$s"内存共享失败</string>
+    <string name="vm_exit_gunyah_memory_message">虚拟机内存没能成功共享给 Gunyah（SHIM 超时或被拒绝），常见原因是宿主内存不足或 Gunyah 残留状态。\n\n先关闭其他 App 释放内存再试；如果反复出现，请关机再开机（整机重启）。软重启无效。\n\n日志：</string>
+    <string name="vm_exit_gunyah_memory_toast">虚拟机"%1$s"：Gunyah 内存共享失败，先释放内存，必要时整机重启。</string>
 
     <string name="vm_info_start">启动</string>
     <string name="vm_info_stop">停止</string>

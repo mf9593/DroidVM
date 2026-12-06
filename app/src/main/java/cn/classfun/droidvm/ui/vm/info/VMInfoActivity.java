@@ -218,7 +218,7 @@ public final class VMInfoActivity extends AppCompatActivity implements Foregroun
                 ).show();
             } else {
                 Toast.makeText(this,
-                    getString(VMEventHandler.exitMessageRes(exitCode), vmName, exitCode),
+                    getString(VMEventHandler.exitMessageRes(exitCode, data), vmName, exitCode),
                     LENGTH_LONG
                 ).show();
             }

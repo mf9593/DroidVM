@@ -142,6 +142,12 @@
     <string name="vm_exit_dialog_message">The virtual machine exited with code %1$d.\n\nLogs:</string>
     <string name="vm_exit_no_logs">No logs available.</string>
     <string name="vm_exit_see_more">See more</string>
+    <string name="vm_exit_gunyah_busy_title">VM \"%1$s\" needs a full reboot</string>
+    <string name="vm_exit_gunyah_busy_message">The Gunyah resource manager still holds the previous VM (MEM_ACCEPT EBUSY), so this VM never actually started.\n\nA soft reboot only restarts the Android UI; it does not reset Gunyah. Power the phone off and on (full reboot), then start the VM again.\n\nLogs:</string>
+    <string name="vm_exit_gunyah_busy_toast">VM \"%1$s\": Gunyah still holds the previous VM; a soft reboot will not help, use a full reboot.</string>
+    <string name="vm_exit_gunyah_memory_title">VM \"%1$s\" failed to share memory</string>
+    <string name="vm_exit_gunyah_memory_message">The VM memory could not be shared with Gunyah (SHIM timeout or refusal), usually because host memory is short or Gunyah still holds a previous VM.\n\nClose other apps to free memory and try again; if it keeps happening, power the phone off and on (full reboot). A soft reboot will not help.\n\nLogs:</string>
+    <string name="vm_exit_gunyah_memory_toast">VM \"%1$s\": Gunyah failed to share memory; free some memory, and use a full reboot if it repeats.</string>
 
     <string name="vm_info_start">Start</string>
     <string name="vm_info_stop">Stop</string>

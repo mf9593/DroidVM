@@ -103,6 +103,27 @@ public final class VMEventHandler implements
             c.onVMExited(vmId, vmName, exitCode, data);
     }
 
+    /**
+     * Maps an exit to a user-facing message resource (args: vmName, code).
+     *
+     * <p>Gunyah's leftover-VM and memory-share failures get their own text because retrying or
+     * soft-rebooting cannot fix either; the ordinary exit-code message would invite exactly the
+     * retry loop the full-reboot advice is meant to stop.</p>
+     */
+    public static int exitMessageRes(int exitCode, @Nullable JSONObject data) {
+        var kind = data == null
+            ? VMExitDiagnosis.Kind.NONE
+            : VMExitDiagnosis.classify(data.optString("stdio", ""));
+        switch (kind) {
+            case GUNYAH_BUSY:
+                return R.string.vm_exit_gunyah_busy_toast;
+            case GUNYAH_MEMORY:
+                return R.string.vm_exit_gunyah_memory_toast;
+            default:
+                return exitMessageRes(exitCode);
+        }
+    }
+
     /** Maps a crosvm exit code to a user-facing message resource (args: vmName, code). */
     public static int exitMessageRes(int exitCode) {
         CrosvmExit exit = CrosvmExit.fromCode(exitCode);
@@ -122,6 +143,7 @@ public final class VMEventHandler implements
     }
 
     private void showExitDialog(Activity act, String vmName, int exitCode, @NonNull JSONObject data) {
+        var kind = VMExitDiagnosis.classify(data.optString("stdio", ""));
         var logText = new StringBuilder();
         var stdio = data.optString("stdio", "");
         if (!stdio.isEmpty()) {
@@ -143,9 +165,25 @@ public final class VMEventHandler implements
             intent.putExtra(VMConsoleActivity.EXTRA_LOGS, true);
             act.startActivity(intent);
         };
+        int titleRes = R.string.vm_exit_dialog_title;
+        int messageRes = R.string.vm_exit_dialog_message;
+        switch (kind) {
+            case GUNYAH_BUSY:
+                titleRes = R.string.vm_exit_gunyah_busy_title;
+                messageRes = R.string.vm_exit_gunyah_busy_message;
+                break;
+            case GUNYAH_MEMORY:
+                titleRes = R.string.vm_exit_gunyah_memory_title;
+                messageRes = R.string.vm_exit_gunyah_memory_message;
+                break;
+            default:
+                break;
+        }
         var dialog = new MaterialAlertDialogBuilder(act)
-            .setTitle(act.getString(R.string.vm_exit_dialog_title, vmName))
-            .setMessage(act.getString(R.string.vm_exit_dialog_message, exitCode))
+            .setTitle(act.getString(titleRes, vmName))
+            .setMessage(kind == VMExitDiagnosis.Kind.NONE
+                ? act.getString(messageRes, exitCode)
+                : act.getString(messageRes))
             .setView(R.layout.dialog_logs)
             .setPositiveButton(R.string.vm_exit_see_more, btnSeeMore)
             .show();
@@ -169,7 +207,7 @@ public final class VMEventHandler implements
             } else {
                 Toast.makeText(
                     act,
-                    act.getString(exitMessageRes(exitCode), vmName, exitCode),
+                    act.getString(exitMessageRes(exitCode, data), vmName, exitCode),
                     LENGTH_LONG
                 ).show();
                 showExitDialog(act, vmName, exitCode, data);
@@ -196,7 +234,7 @@ public final class VMEventHandler implements
             if (event.equals("exited")) {
                 int exitCode = data.optInt("exit_code", -1);
                 if (foregroundCallback.isEmpty() || !isAppInForeground())
-                    showExitNotification(vmId, vmName, exitCode);
+                    showExitNotification(vmId, vmName, exitCode, data);
                 callOnVmExited(vmId, vmName, exitCode, data);
             } else if (event.equals("rebooting")) {
                 queueActivityTask(act -> Toast.makeText(
@@ -341,7 +379,9 @@ public final class VMEventHandler implements
             nm.createNotificationChannel(channel);
     }
 
-    private void showExitNotification(@NonNull UUID vmId, String vmName, int exitCode) {
+    private void showExitNotification(@NonNull UUID vmId, String vmName, int exitCode,
+                                      @NonNull JSONObject data) {
+        var kind = VMExitDiagnosis.classify(data.optString("stdio", ""));
         var intent = new Intent(appContext, MainActivity.class);
         intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
         var pending = PendingIntent.getActivity(
@@ -354,7 +394,17 @@ public final class VMEventHandler implements
             text = appContext.getString(R.string.vm_exited_success, vmName);
         } else {
             title = appContext.getString(R.string.notif_vm_failed_title);
-            text = appContext.getString(R.string.vm_exited_error, vmName, exitCode);
+            switch (kind) {
+                case GUNYAH_BUSY:
+                    text = appContext.getString(R.string.vm_exit_gunyah_busy_toast, vmName);
+                    break;
+                case GUNYAH_MEMORY:
+                    text = appContext.getString(R.string.vm_exit_gunyah_memory_toast, vmName);
+                    break;
+                default:
+                    text = appContext.getString(R.string.vm_exited_error, vmName, exitCode);
+                    break;
+            }
         }
         var builder = new NotificationCompat.Builder(appContext, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_large_server)
