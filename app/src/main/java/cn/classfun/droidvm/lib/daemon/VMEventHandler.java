@@ -246,6 +246,12 @@ public final class VMEventHandler implements
                 GunyahWarningStore.recordBusy(appContext,
                     data.optString("detail", "MEM_ACCEPT (error 0x15)"),
                     data.optString("vm_id", ""), vmName);
+            } else if (event.equals("gunyah_stuck")) {
+                // A stop timed out with crosvm in D state: no exit event will arrive, and no
+                // signal can clear the Gunyah slot.
+                GunyahWarningStore.recordBusy(appContext,
+                    data.optString("detail", "crosvm 卡在 D 状态"),
+                    data.optString("vm_id", ""), vmName);
             } else if (event.equals("rebooting")) {
                 queueActivityTask(act -> Toast.makeText(
                     act, act.getString(R.string.vm_rebooting, vmName), LENGTH_SHORT

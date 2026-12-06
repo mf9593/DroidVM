@@ -9,6 +9,7 @@ import static java.util.Objects.requireNonNull;
 import static cn.classfun.droidvm.lib.store.enums.Enums.optEnum;
 import static cn.classfun.droidvm.lib.utils.NetUtils.generateRandomAvailablePort;
 import static cn.classfun.droidvm.lib.utils.ProcessUtils.shellKillProcess;
+import static cn.classfun.droidvm.lib.utils.ProcessUtils.shellReadProcessState;
 import static cn.classfun.droidvm.lib.utils.StringUtils.fmt;
 import static cn.classfun.droidvm.lib.utils.StringUtils.generateRandomPassword;
 import static cn.classfun.droidvm.lib.utils.StringUtils.urlEncodeBytesAll;
@@ -70,6 +71,8 @@ public final class VMInstance extends VMConfig {
     private volatile boolean pinRetryUsed = false;
     /** One warning per start when the resource manager reports the leftover-VM EBUSY. */
     private volatile boolean gunyahBusyReported = false;
+    /** A stop already has a watchdog; a second one would only duplicate the warning. */
+    private volatile boolean stopWatchdogActive = false;
     /** A run this long counts as "the VM started", re-arming the one-shot pin retry. */
     private static final long PIN_RETRY_RESET_MS = 60_000;
 
@@ -388,15 +391,60 @@ public final class VMInstance extends VMConfig {
         setState(VMState.STOPPING);
         if (getBackendInstance().hasControlSocket()) {
             Log.i(TAG, fmt("Stopping VM %s via control socket", getName()));
-            if (runControlCommand("stop")) return true;
-            Log.w(TAG, fmt("Control stop failed for VM %s, falling back to destroy", getName()));
+            if (runControlCommand("stop")) {
+                watchStop(process);
+                return true;
+            }
+            Log.w(TAG, fmt("Control stop failed for VM %s, falling back to SIGTERM", getName()));
         }
         if (process != null && process.isAlive()) {
-            Log.i(TAG, fmt("Destroying VM %s process", getName()));
+            // One SIGTERM, never SIGKILL: killing a crosvm while its pages are still owned by
+            // Gunyah is what leaves the resource manager holding the VM until the next boot.
+            Log.i(TAG, fmt("Sending SIGTERM to VM %s once", getName()));
             process.destroy();
-            shellKillProcess(process.pid());
+            watchStop(process);
         }
         return true;
+    }
+
+    /**
+     * Watches one graceful stop without escalating to SIGKILL.
+     *
+     * <p>A crosvm that is still alive ten seconds after the stop request is either slow or
+     * stuck. If it is in {@code D} (uninterruptible, usually inside a Gunyah/memory call),
+     * killing it cannot work either: the slot is held by the resource manager and only a full
+     * reboot clears it. Report that state so the home card can say so, instead of sending
+     * signal after signal that only makes the residual worse.</p>
+     */
+    private void watchStop(@Nullable NativeProcess stopped) {
+        if (stopped == null || stopWatchdogActive) return;
+        stopWatchdogActive = true;
+        new Thread(() -> {
+            try {
+                for (int i = 0; i < 100; i++) {
+                    if (!stopped.isAlive()) return;
+                    Thread.sleep(100);
+                }
+                if (!stopped.isAlive()) return;
+                var procState = shellReadProcessState(stopped.pid());
+                if ("D".equals(procState)) {
+                    Log.w(TAG, fmt("VM %s crosvm is stuck in D state after stop; "
+                        + "a full reboot is required", getName()));
+                    try {
+                        var extra = new JSONObject();
+                        extra.put("detail", "crosvm 卡在 D 状态");
+                        fireEvent("gunyah_stuck", extra);
+                    } catch (JSONException ignored) {
+                    }
+                } else {
+                    Log.w(TAG, fmt("VM %s crosvm still alive after stop (state=%s); "
+                        + "not force-killing", getName(), procState));
+                }
+            } catch (InterruptedException ignored) {
+            } finally {
+                stopWatchdogActive = false;
+            }
+        }, fmt("VM-stop-watch-%s", getId())).start();
     }
 
     public boolean reboot() {

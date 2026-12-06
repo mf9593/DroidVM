@@ -12,6 +12,7 @@ import static cn.classfun.droidvm.lib.utils.StringUtils.fmt;
 import android.util.Log;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 
 @SuppressWarnings({"unused", "UnusedReturnValue"})
 public final class ProcessUtils {
@@ -55,6 +56,24 @@ public final class ProcessUtils {
 
     public static boolean isPidExists(int pid) {
         return shellCheckExists(fmt("/proc/%d/cmdline", pid));
+    }
+
+    /**
+     * One-letter process state from {@code /proc/<pid>/stat} (R, S, D, Z, ...), or null when
+     * the file cannot be read. The state is after the last {@code ')'} because the comm field
+     * may itself contain spaces and parentheses.
+     */
+    @Nullable
+    public static String shellReadProcessState(int pid) {
+        try {
+            var stat = shellReadFile(fmt("/proc/%d/stat", pid));
+            int close = stat.lastIndexOf(')');
+            if (close < 0 || close + 2 >= stat.length()) return null;
+            return stat.substring(close + 2, close + 3);
+        } catch (Exception e) {
+            Log.w(TAG, fmt("Failed to read proc state for %d", pid), e);
+            return null;
+        }
     }
 
     public static boolean shellKillProcess(int pid, int signal) {
