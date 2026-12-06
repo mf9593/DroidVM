@@ -68,6 +68,8 @@ public final class VMInstance extends VMConfig {
     private volatile boolean rebootRequested = false;
     /** Set while a start that failed on unpinnable memory is being tried a second time. */
     private volatile boolean pinRetryUsed = false;
+    /** One warning per start when the resource manager reports the leftover-VM EBUSY. */
+    private volatile boolean gunyahBusyReported = false;
     /** A run this long counts as "the VM started", re-arming the one-shot pin retry. */
     private static final long PIN_RETRY_RESET_MS = 60_000;
 
@@ -482,6 +484,7 @@ public final class VMInstance extends VMConfig {
     private void runVM() {
         var inst = getBackendInstance();
         var vmId = getId().toString();
+        gunyahBusyReported = false;
         try {
             Daemon.debugLog("VM " + getName() + " runVM start (backend=" + inst.getClass().getSimpleName() + ")");
         } catch (Exception ignored) {
@@ -757,6 +760,15 @@ public final class VMInstance extends VMConfig {
                 addStreamData(streamName, buf, n);
                 if (streamName.equals("stdout") || streamName.equals("stderr"))
                     addStreamData("stdio", buf, n);
+                if (streamName.equals("stderr") && !gunyahBusyReported) {
+                    var log = stream.getBuffer();
+                    if (log != null && log.contains("MEM_ACCEPT (error 0x15)")) {
+                        gunyahBusyReported = true;
+                        // Tell the UI now: the process can stay in D state after this line and
+                        // never deliver the exit event the home card would otherwise wait for.
+                        fireEvent("gunyah_busy", null);
+                    }
+                }
                 // TEMP DIAGNOSTIC: surface crosvm (and guest) text on the stderr stream into
                 // the persistent daemon log -- the console view only keeps the last screenful
                 // and the battery of logcat we cannot read never sees the process's last words.

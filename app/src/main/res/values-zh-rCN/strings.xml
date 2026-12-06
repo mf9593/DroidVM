@@ -1726,8 +1726,11 @@
     <string name="home_runtime_huge">大页池</string>
     <string name="home_root_warning_title">临时 root：大页池还没准备好</string>
     <string name="home_root_warning_msg">这个虚拟机使用大页 LEND 模式，但大页池还没准备好。点这里看看需要怎么做。</string>
+    <string name="home_gunyah_warning_title">上次启动被 Gunyah 拒绝</string>
+    <string name="home_gunyah_warning_msg">Gunyah 还留着上一次虚拟机的状态（MEM_ACCEPT EBUSY）。软重启无效，请关机再开机（整机重启）后再启动虚拟机。</string>
+    <string name="home_gunyah_warning_dismissed">已隐藏提示；请整机重启后再启动虚拟机。</string>
     <string name="persistent_root_guide_title">临时 root 与大页</string>
-    <string name="persistent_root_guide_message">临时 root 不会在开机时自动加载大页池。只有使用大页 LEND 模式的虚拟机才需要它。\n\n需要大页池时，按下面做：\n1. 打开大页管理，确认大页模块已启用并加载，页面上的「可用」不是 0。\n2. 开机满 60 秒后，打开 SukiSU 的重启菜单，选择「软重启」；也可以执行：su -c /data/adb/ksud soft-reboot\n3. 界面回来后，打开大页管理，确认「可用」和「目标」一样大，再启动虚拟机。\n\n如果虚拟机设置里的「预分配大页」选的是「禁用」，它不使用大页池；这时首页不显示大页池状态，也不需要软重启。\n\n使用持久 root 就不需要这一步。</string>
+    <string name="persistent_root_guide_message">临时 root 不会在开机时自动加载大页池。只有使用大页 LEND 模式的虚拟机才需要它。\n\n软重启只重启 Android 界面，并让大页模块重新加载；它解决的是「大页池没准备好」。它不会清掉 Gunyah 的残留状态——那种情况必须整机重启。\n\n需要大页池时，按下面做：\n1. 打开大页管理，确认大页模块已启用并加载，页面上的「可用」不是 0。\n2. 开机满 60 秒后，打开 SukiSU 的重启菜单，选择「软重启」；也可以执行：su -c /data/adb/ksud soft-reboot\n3. 界面回来后，打开大页管理，确认「可用」和「目标」一样大，再启动虚拟机。\n\n如果虚拟机设置里的「预分配大页」选的是「禁用」，它不使用大页池；这时首页不显示大页池状态，也不需要软重启。\n\n使用持久 root 就不需要这一步。</string>
     <string name="persistent_root_guide_open">打开大页管理</string>
     <string name="settings_persistent_root_title">Root 与大页</string>
     <string name="settings_persistent_root_summary">什么时候需要软重启，什么时候可以忽略</string>

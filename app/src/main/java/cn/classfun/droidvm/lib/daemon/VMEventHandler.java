@@ -233,9 +233,16 @@ public final class VMEventHandler implements
                 c.onVMStateChanged(vmId, state);
             if (event.equals("exited")) {
                 int exitCode = data.optInt("exit_code", -1);
+                if (exitCode != 0 && VMExitDiagnosis.classify(data.optString("stdio", ""))
+                    == VMExitDiagnosis.Kind.GUNYAH_BUSY)
+                    GunyahWarningStore.recordBusy(appContext);
                 if (foregroundCallback.isEmpty() || !isAppInForeground())
                     showExitNotification(vmId, vmName, exitCode, data);
                 callOnVmExited(vmId, vmName, exitCode, data);
+            } else if (event.equals("gunyah_busy")) {
+                // The stderr reader fires this as soon as the resource manager refuses the
+                // parcel; the process may then hang in D state and never reach "exited".
+                GunyahWarningStore.recordBusy(appContext);
             } else if (event.equals("rebooting")) {
                 queueActivityTask(act -> Toast.makeText(
                     act, act.getString(R.string.vm_rebooting, vmName), LENGTH_SHORT

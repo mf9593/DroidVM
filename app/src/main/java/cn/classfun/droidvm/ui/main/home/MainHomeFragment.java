@@ -39,6 +39,7 @@ import java.util.concurrent.TimeUnit;
 import cn.classfun.droidvm.R;
 import cn.classfun.droidvm.lib.daemon.DaemonConnection;
 import cn.classfun.droidvm.lib.daemon.DaemonHelper;
+import cn.classfun.droidvm.lib.daemon.GunyahWarningStore;
 import cn.classfun.droidvm.lib.data.QcomChipName;
 import cn.classfun.droidvm.lib.store.disk.DiskStore;
 import cn.classfun.droidvm.lib.store.network.NetworkStore;
@@ -100,6 +101,7 @@ public final class MainHomeFragment extends MainBaseFragment
     private static final long HUGE_POOL_TTL_MS = 5000;
     private MaterialCardView cardUpdate;
     private MaterialCardView cardRootWarning;
+    private MaterialCardView cardGunyahWarning;
     private TextView tvUpdateMessage;
     private UpdateInfo pendingUpdateInfo;
     private VMStore vmStore;
@@ -149,6 +151,14 @@ public final class MainHomeFragment extends MainBaseFragment
         cardUpdate = view.findViewById(R.id.card_update);
         cardRootWarning = view.findViewById(R.id.card_root_warning);
         cardRootWarning.setOnClickListener(v -> PersistentRootGuide.show(requireContext()));
+        cardGunyahWarning = view.findViewById(R.id.card_gunyah_warning);
+        cardGunyahWarning.setOnClickListener(v -> {
+            GunyahWarningStore.clear(requireContext());
+            data.gunyahWarning = false;
+            cardGunyahWarning.setVisibility(View.GONE);
+            Toast.makeText(requireContext(),
+                R.string.home_gunyah_warning_dismissed, Toast.LENGTH_SHORT).show();
+        });
         vmStore = new VMStore();
         diskStore = new DiskStore();
         networkStore = new NetworkStore();
@@ -307,6 +317,7 @@ public final class MainHomeFragment extends MainBaseFragment
         data.hugeNeeded = anyVmNeedsHugepagePool();
         loadRootModeWarning();
         data.rootWarning = rootWarning;
+        data.gunyahWarning = GunyahWarningStore.isBusy(ctx);
     }
 
     /**
@@ -500,6 +511,8 @@ public final class MainHomeFragment extends MainBaseFragment
             dividerHuge.setVisibility(data.hugeNeeded ? View.VISIBLE : View.GONE);
         if (cardRootWarning != null)
             cardRootWarning.setVisibility(data.rootWarning ? View.VISIBLE : View.GONE);
+        if (cardGunyahWarning != null)
+            cardGunyahWarning.setVisibility(data.gunyahWarning ? View.VISIBLE : View.GONE);
         tvDaemonStatus.setText(data.daemonRunning ?
             R.string.home_card_daemon_running :
             R.string.home_card_daemon_stopped);
@@ -643,6 +656,7 @@ public final class MainHomeFragment extends MainBaseFragment
         boolean virtAvailable = false;
         boolean virtHardware = false;
         boolean rootWarning = false;
+        boolean gunyahWarning = false;
         long hugeAvailPages = -1;
         long hugeWantPages = -1;
     }
