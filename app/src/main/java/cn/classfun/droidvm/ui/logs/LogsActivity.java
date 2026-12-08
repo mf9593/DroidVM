@@ -8,6 +8,9 @@ import static cn.classfun.droidvm.daemon.Daemon.DEBUG_LOG;
 import static cn.classfun.droidvm.daemon.Daemon.LOG_PATH;
 import static cn.classfun.droidvm.lib.utils.StringUtils.fmt;
 
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Context;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
@@ -111,6 +114,10 @@ public final class LogsActivity extends AppCompatActivity {
 
     private boolean onMenuItemClick(@NonNull MenuItem item) {
         int id = item.getItemId();
+        if (id == R.id.menu_copy) {
+            copyLogs();
+            return true;
+        }
         if (id == R.id.menu_save) {
             saveLogs();
             return true;
@@ -133,6 +140,20 @@ public final class LogsActivity extends AppCompatActivity {
     private String logFilename() {
         var sdf = new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault());
         return fmt("droidvm_logs_%s.txt", sdf.format(new Date()));
+    }
+
+    /** Copies the lines currently held by the viewer, not the file: they are what the user sees. */
+    private void copyLogs() {
+        var lines = adapter.getLines();
+        if (lines.isEmpty()) {
+            Toast.makeText(this, R.string.logs_copy_empty, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        var sb = new StringBuilder();
+        for (var line : lines) sb.append(line).append('\n');
+        var clipboard = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+        clipboard.setPrimaryClip(ClipData.newPlainText(getString(R.string.logs_title), sb));
+        Toast.makeText(this, R.string.logs_copy_success, Toast.LENGTH_SHORT).show();
     }
 
     private void saveLogs() {

@@ -1216,6 +1216,9 @@
     <string name="logs_scroll_bottom">Scroll to bottom</string>
     <string name="logs_clear">Clear</string>
     <string name="logs_save">Save</string>
+    <string name="logs_copy">Copy</string>
+    <string name="logs_copy_success">Logs copied to clipboard</string>
+    <string name="logs_copy_empty">There are no logs to copy</string>
     <string name="logs_save_success">Logs saved successfully</string>
     <string name="logs_save_failed">Failed to save logs: %1$s</string>
     <string name="logs_share">Share</string>
