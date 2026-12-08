@@ -240,6 +240,10 @@ public final class VMEventHandler implements
                 if (foregroundCallback.isEmpty() || !isAppInForeground())
                     showExitNotification(vmId, vmName, exitCode, data);
                 callOnVmExited(vmId, vmName, exitCode, data);
+            } else if (event.equals("gunyah_ready")) {
+                // The guest reached the SHIM hand-off: whatever the previous warning said is
+                // stale. A future EBUSY will record itself again.
+                GunyahWarningStore.clear(appContext);
             } else if (event.equals("gunyah_busy")) {
                 // The stderr reader fires this as soon as the resource manager refuses the
                 // parcel; the process may then hang in D state and never reach "exited".

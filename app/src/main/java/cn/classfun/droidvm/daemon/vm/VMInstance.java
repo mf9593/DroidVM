@@ -71,6 +71,8 @@ public final class VMInstance extends VMConfig {
     private volatile boolean pinRetryUsed = false;
     /** One warning per start when the resource manager reports the leftover-VM EBUSY. */
     private volatile boolean gunyahBusyReported = false;
+    /** The SHIM hand-off means the guest actually started; a stale warning can be cleared. */
+    private volatile boolean gunyahReadyReported = false;
     /** A stop already has a watchdog; a second one would only duplicate the warning. */
     private volatile boolean stopWatchdogActive = false;
     /** A run this long counts as "the VM started", re-arming the one-shot pin retry. */
@@ -533,6 +535,7 @@ public final class VMInstance extends VMConfig {
         var inst = getBackendInstance();
         var vmId = getId().toString();
         gunyahBusyReported = false;
+        gunyahReadyReported = false;
         try {
             Daemon.debugLog("VM " + getName() + " runVM start (backend=" + inst.getClass().getSimpleName() + ")");
         } catch (Exception ignored) {
@@ -820,6 +823,15 @@ public final class VMInstance extends VMConfig {
                             fireEvent("gunyah_busy", extra);
                         } catch (JSONException ignored) {
                         }
+                    }
+                }
+                if (streamName.equals("stderr") && !gunyahReadyReported) {
+                    var log = stream.getBuffer();
+                    if (log != null && log.contains("handing over to the payload")) {
+                        gunyahReadyReported = true;
+                        // The guest is starting; a warning from an older failed attempt is
+                        // stale now. The home card reads this store on its next refresh.
+                        fireEvent("gunyah_ready", null);
                     }
                 }
                 // TEMP DIAGNOSTIC: surface crosvm (and guest) text on the stderr stream into
