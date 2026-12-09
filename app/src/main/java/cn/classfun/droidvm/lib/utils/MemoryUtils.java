@@ -107,6 +107,30 @@ public final class MemoryUtils {
     }
 
     /**
+     * Free memory that sits in blocks of at least 2 MB, in MB, or -1 when it cannot be read.
+     *
+     * <p>This is the number a Gunyah start actually needs, and it is not {@link #availableMb()}:
+     * a phone can show several GB available and still have almost no order-9 blocks, because the
+     * free pages are scattered. Read through {@link RunUtils} because {@code /proc/buddyinfo} is
+     * root-only on this ROM; callers should cache the result, since every read spawns a root
+     * shell (the start guard asks once, the home screen holds it for ten seconds).</p>
+     */
+    public static long twoMbFreeMb() {
+        var r = RunUtils.runQuiet("cat /proc/buddyinfo");
+        if (!r.isSuccess()) return -1;
+        return BuddyInfo.twoMbFreeMb(r.getOutString(), pageKb());
+    }
+
+    /** The kernel's page size in KB -- 4 on most phones, 16 on a 16 KB-page device. */
+    private static int pageKb() {
+        try {
+            return (int) (android.system.Os.sysconf(android.system.OsConstants._SC_PAGESIZE) / 1024);
+        } catch (Exception e) {
+            return 4;
+        }
+    }
+
+    /**
      * First pass: ask Android to reclaim what it can, then flush and compact the page cache.
      *
      * <p>{@code am kill-all} is the same operation the framework performs under memory pressure:

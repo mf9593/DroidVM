@@ -56,6 +56,8 @@ import cn.classfun.droidvm.lib.store.vm.LendMthpMode;
 import cn.classfun.droidvm.lib.store.vm.VMBackend;
 import cn.classfun.droidvm.lib.hugepage.PoolPreflight;
 import cn.classfun.droidvm.lib.store.vm.ProtectedVM;
+import cn.classfun.droidvm.lib.store.vm.VMHypervisor;
+import cn.classfun.droidvm.lib.utils.MemoryUtils;
 import cn.classfun.droidvm.ui.hugepage.HugePageActivity;
 import cn.classfun.droidvm.ui.main.settings.KernelModuleDialog;
 import cn.classfun.droidvm.lib.store.vm.VMConfig;
@@ -138,8 +140,9 @@ public final class VMActions {
                             chosen -> guardKernelModules(chosen, mainHandler, ui,
                                 () -> guardLendMthp(chosen, mainHandler, ui,
                                     () -> guardHugePagePool(chosen, mainHandler, ui,
-                                        () -> startAfterGuard(chosen, mainHandler, ui,
-                                            wantOpenConsole)))))))));
+                                        () -> guardMemoryFragmentation(chosen, mainHandler, ui,
+                                            () -> startAfterGuard(chosen, mainHandler, ui,
+                                                wantOpenConsole))))))))));
     }
 
     /**
@@ -501,6 +504,79 @@ public final class VMActions {
             .setPositiveButton(R.string.vm_hugepage_short_settings, (d, w) ->
                 ctx.startActivity(new Intent(ctx, HugePageActivity.class)))
             .setNeutralButton(R.string.vm_hugepage_short_start_anyway, (d, w) -> proceed.run())
+            .setNegativeButton(android.R.string.cancel, null)
+            .show();
+    }
+
+    /**
+     * Pre-start check: is host memory too fragmented to hand 2 GB to Gunyah in one piece?
+     *
+     * <p>{@code MemAvailable} is not the number that decides this. The start pins the guest's RAM
+     * after mTHP has collapsed it, and both that collapse and the huge-page reserve work in 2 MB
+     * blocks; a phone with several GB "available" can still have almost none. Measured here on a
+     * day of heavy use: {@code MemFree 221 MB}, {@code compact_fail 34424 / compact_stall 35807},
+     * and the start sat in {@code reclaim_throttle → compact_zone} for minutes without ever
+     * reaching the hypervisor.</p>
+     *
+     * <p>One compaction pass is tried first, because that is cheap and sometimes enough. When it
+     * is not, the user is told before the start rather than after a black screen -- and a full
+     * reboot is the fix, since no amount of cache dropping puts the free pages back together.</p>
+     */
+    private static void guardMemoryFragmentation(
+        @NonNull VMConfig config,
+        @NonNull Handler mainHandler,
+        @NonNull UIContext ui,
+        @NonNull Runnable proceed
+    ) {
+        if (!isGunyah(config)) {
+            mainHandler.post(proceed);
+            return;
+        }
+        runOnPool(() -> {
+            long guestMb = Math.max(config.item.optLong("memory_mb", 512), 64);
+            // The whole guest RAM, not a fraction: a start collapses that region and pins it,
+            // and a successful boot here logged "large-page coverage: 2034 / 2034 MB (100.0%)".
+            // When only a fraction exists as 2 MB blocks the kernel spends its time in
+            // compaction/migration instead -- measured at MemFree 221 MB with
+            // compact_fail 34424 / compact_stall 35807, and the guest never started. This is
+            // also the number the home screen shows, so the two cannot disagree.
+            long wantMb = guestMb;
+            long free = MemoryUtils.twoMbFreeMb();
+            if (free >= 0 && free < wantMb) {
+                MemoryUtils.flushCaches();
+                free = MemoryUtils.twoMbFreeMb();
+            }
+            if (free < 0 || free >= wantMb) {
+                mainHandler.post(proceed);
+                return;
+            }
+            long measured = free;
+            mainHandler.post(() -> promptFragmented(ui, measured, guestMb, proceed));
+        });
+    }
+
+    private static boolean isGunyah(@NonNull VMConfig config) {
+        var backend = optEnum(config.item, "backend", VMBackend.DEFAULT);
+        var configured = optEnum(config.item, "hypervisor", VMHypervisor.DEFAULT);
+        return VMHypervisor.resolveConfigured(backend, configured) == VMHypervisor.GUNYAH;
+    }
+
+    private static void promptFragmented(
+        @NonNull UIContext ui,
+        long freeMb,
+        long guestMb,
+        @NonNull Runnable proceed
+    ) {
+        if (!ui.isAlive()) {
+            // Nobody to ask: the start was requested, so honour it.
+            proceed.run();
+            return;
+        }
+        var ctx = ui.getContext();
+        new MaterialAlertDialogBuilder(ctx)
+            .setTitle(R.string.vm_memory_fragmented_title)
+            .setMessage(ctx.getString(R.string.vm_memory_fragmented_message, freeMb, guestMb))
+            .setPositiveButton(R.string.vm_memory_fragmented_start_anyway, (d, w) -> proceed.run())
             .setNegativeButton(android.R.string.cancel, null)
             .show();
     }

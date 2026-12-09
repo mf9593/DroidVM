@@ -15,6 +15,9 @@ import android.content.res.ColorStateList;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.SystemClock;
+import android.text.SpannableString;
+import android.text.Spanned;
+import android.text.style.ForegroundColorSpan;
 import android.util.TypedValue;
 import android.view.MenuItem;
 import android.view.View;
@@ -76,11 +79,15 @@ public final class MainHomeFragment extends MainBaseFragment
     private ImageView ivRootStatus;
     private ImageView ivVirtStatus;
     private ImageView ivHugeStatus;
+    private ImageView ivFragStatus;
     private View rowHuge;
     private View dividerHuge;
+    private View rowFrag;
     private TextView tvRootStatus;
     private TextView tvVirtStatus;
     private TextView tvHugeStatus;
+    private TextView tvFragStatus;
+    private TextView tvFragHint;
     private int defaultRuntimeColor;
     /** Cached per process: a granted/denied prompt is not repeated on every 3 s refresh. */
     private static final int ROOT_UNKNOWN = -1;
@@ -99,6 +106,17 @@ public final class MainHomeFragment extends MainBaseFragment
     private static long hugeWantPages = -1;
     private static long hugeCheckedAt = 0;
     private static final long HUGE_POOL_TTL_MS = 5000;
+    /**
+     * Free memory that sits in blocks of at least 2 MB, in MB; -1 = unreadable (no root).
+     *
+     * <p>This is the number a Gunyah start actually needs: the guest's RAM is collapsed into
+     * 2 MB folios before it is pinned, and the huge-page reserve hands out 2 MB folios. It is
+     * cached separately from the reserve because the reserve is optional -- a VM with
+     * {@code prepare_lend_mthp=disabled} never uses it, but still needs the blocks.</p>
+     */
+    private static long twoMbFreeMb = -1;
+    private static long twoMbCheckedAt = 0;
+    private static final long TWO_MB_TTL_MS = 10000;
     private MaterialCardView cardUpdate;
     private MaterialCardView cardRootWarning;
     private MaterialCardView cardGunyahWarning;
@@ -142,11 +160,15 @@ public final class MainHomeFragment extends MainBaseFragment
         ivRootStatus = view.findViewById(R.id.iv_root_status);
         ivVirtStatus = view.findViewById(R.id.iv_virt_status);
         ivHugeStatus = view.findViewById(R.id.iv_huge_status);
+        ivFragStatus = view.findViewById(R.id.iv_frag_status);
         rowHuge = view.findViewById(R.id.row_huge);
         dividerHuge = view.findViewById(R.id.divider_huge);
+        rowFrag = view.findViewById(R.id.row_frag);
         tvRootStatus = view.findViewById(R.id.tv_root_status);
         tvVirtStatus = view.findViewById(R.id.tv_virt_status);
         tvHugeStatus = view.findViewById(R.id.tv_huge_status);
+        tvFragStatus = view.findViewById(R.id.tv_frag_status);
+        tvFragHint = view.findViewById(R.id.tv_frag_hint);
         defaultRuntimeColor = tvRootStatus.getCurrentTextColor();
         tvUpdateMessage = view.findViewById(R.id.tv_update_message);
         cardUpdate = view.findViewById(R.id.card_update);
@@ -317,6 +339,9 @@ public final class MainHomeFragment extends MainBaseFragment
         data.hugeAvailPages = hugeAvailPages;
         data.hugeWantPages = hugeWantPages;
         data.hugeNeeded = anyVmNeedsHugepagePool();
+        data.twoMbTargetMb = largestGunyahMemoryMb();
+        loadTwoMbStatus();
+        data.twoMbFreeMb = twoMbFreeMb;
         loadRootModeWarning();
         data.rootWarning = rootWarning;
         var gunyahWarning = GunyahWarningStore.getWarning(ctx);
@@ -361,6 +386,40 @@ public final class MainHomeFragment extends MainBaseFragment
             if (LendMthpMode.fromItem(vm.item) != LendMthpMode.DISABLED) return true;
         }
         return false;
+    }
+
+    /**
+     * Guest RAM of the largest Gunyah VM, in MB; 0 when no Gunyah VM is configured.
+     *
+     * <p>A start hands exactly this much memory to the hypervisor in one piece, and that is
+     * the number the 2 MB-block row is measured against -- not the reserve's {@code pool_want},
+     * which only exists when the reserve module is loaded and in use.</p>
+     */
+    private long largestGunyahMemoryMb() {
+        long max = 0;
+        for (int i = 0; i < vmStore.size(); i++) {
+            var vm = vmStore.get(i);
+            var backend = optEnum(vm.item, "backend", VMBackend.DEFAULT);
+            var hypervisor = VMHypervisor.resolveConfigured(
+                backend, optEnum(vm.item, "hypervisor", VMHypervisor.DEFAULT));
+            if (hypervisor != VMHypervisor.GUNYAH) continue;
+            max = Math.max(max, vm.item.optLong("memory_mb", 512));
+        }
+        return max;
+    }
+
+    /**
+     * Reads the 2 MB-block figure, cached for {@link #TWO_MB_TTL_MS}.
+     *
+     * <p>{@code /proc/buddyinfo} is root-only here, so every read is an {@code su} round trip;
+     * the home screen refreshes every 3 s and this value moves on the scale of minutes, not
+     * seconds.</p>
+     */
+    private static synchronized void loadTwoMbStatus() {
+        long now = SystemClock.elapsedRealtime();
+        if (twoMbCheckedAt != 0 && now - twoMbCheckedAt < TWO_MB_TTL_MS) return;
+        twoMbCheckedAt = now;
+        twoMbFreeMb = MemoryUtils.twoMbFreeMb();
     }
 
     /** Cached for 30 s; one ksud round trip, not one per 3 s home refresh. */
@@ -504,6 +563,45 @@ public final class MainHomeFragment extends MainBaseFragment
         }
         tvHugeStatus.setTextColor(hugeColor);
         ivHugeStatus.setImageTintList(ColorStateList.valueOf(hugeColor));
+
+        boolean fragShown = data.twoMbTargetMb > 0;
+        if (rowFrag != null)
+            rowFrag.setVisibility(fragShown ? View.VISIBLE : View.GONE);
+        if (fragShown) {
+            boolean shortOfBlocks =
+                data.twoMbFreeMb >= 0 && data.twoMbFreeMb < data.twoMbTargetMb;
+            int okColor = resolveThemeColor(ctx, androidx.appcompat.R.attr.colorPrimary);
+            if (data.twoMbFreeMb < 0) {
+                // Root-only file and no root: a state, not a failure.
+                tvFragStatus.setText(R.string.home_frag_unknown);
+                tvFragStatus.setTextColor(defaultRuntimeColor);
+                ivFragStatus.setImageTintList(ColorStateList.valueOf(defaultRuntimeColor));
+            } else {
+                var avail = formatSize(data.twoMbFreeMb * 1024 * 1024);
+                var want = formatSize(data.twoMbTargetMb * 1024 * 1024);
+                var text = new SpannableString(
+                    getString(R.string.home_frag_value, avail, want));
+                if (shortOfBlocks) {
+                    // Only the available figure is red. The rest of the line keeps the same
+                    // accent as the ROOT and virtualization rows above, so the card reads as
+                    // one palette; the hint below explains what to do.
+                    int start = text.toString().indexOf(avail);
+                    if (start >= 0)
+                        text.setSpan(new ForegroundColorSpan(resolveThemeColor(
+                                ctx, androidx.appcompat.R.attr.colorError)),
+                            start, start + avail.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                }
+                tvFragStatus.setText(text);
+                tvFragStatus.setTextColor(okColor);
+                ivFragStatus.setImageTintList(ColorStateList.valueOf(okColor));
+            }
+            tvFragHint.setVisibility(shortOfBlocks ? View.VISIBLE : View.GONE);
+            if (shortOfBlocks)
+                tvFragHint.setText(getString(R.string.home_frag_short,
+                    formatSize(data.twoMbTargetMb * 1024 * 1024)));
+        } else if (tvFragHint != null) {
+            tvFragHint.setVisibility(View.GONE);
+        }
 
     }
 
@@ -678,5 +776,7 @@ public final class MainHomeFragment extends MainBaseFragment
         int gunyahExitCode = -1;
         long hugeAvailPages = -1;
         long hugeWantPages = -1;
+        long twoMbFreeMb = -1;
+        long twoMbTargetMb = 0;
     }
 }
