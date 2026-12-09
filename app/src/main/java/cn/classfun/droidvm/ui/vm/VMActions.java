@@ -515,7 +515,7 @@ public final class VMActions {
      * after mTHP has collapsed it, and both that collapse and the huge-page reserve work in 2 MB
      * blocks; a phone with several GB "available" can still have almost none. Measured here on a
      * day of heavy use: {@code MemFree 221 MB}, {@code compact_fail 34424 / compact_stall 35807},
-     * and the start sat in {@code reclaim_throttle → compact_zone} for minutes without ever
+     * and the start sat in {@code reclaim_throttle -> compact_zone} for minutes without ever
      * reaching the hypervisor.</p>
      *
      * <p>One compaction pass is tried first, because that is cheap and sometimes enough. When it
