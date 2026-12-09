@@ -27,7 +27,7 @@
             android:layout_height="wrap_content"
             android:textAppearance="?attr/textAppearanceTitleMedium"
             android:textColor="?attr/colorPrimary"
-            tools:text="2026-11-25 · Memory, disks and Windows 3D" />
+            tools:text="2026-11-25 &#183; Memory, disks and Windows 3D" />
 
         <TextView
             android:id="@+id/tv_day_body"
@@ -38,7 +38,7 @@
             android:textAppearance="?attr/textAppearanceBodyMedium"
             android:textColor="?attr/colorOnSurface"
             android:textIsSelectable="true"
-            tools:text="• Home: an available-memory row.\n• New free-memory action." />
+            tools:text="&#8226; Home: an available-memory row.\n&#8226; New free-memory action." />
 
     </LinearLayout>
 

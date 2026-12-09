@@ -361,7 +361,7 @@ public final class MainHomeFragment extends MainBaseFragment
      *
      * <p>Ask only when a configured VM actually uses the pool. A Gunyah VM whose
      * {@code prepare_lend_mthp} is {@code disabled} runs the SHIM path, and the app
-     * deliberately unloads the reserve before it starts; "未加载" is then expected, not a
+     * deliberately unloads the reserve before it starts; "not loaded" is then expected, not a
      * warning the user can act on.</p>
      */
     private synchronized void loadRootModeWarning() {

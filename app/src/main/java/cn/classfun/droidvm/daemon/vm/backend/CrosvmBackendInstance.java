@@ -255,7 +255,7 @@ public final class CrosvmBackendInstance extends VMBackendInstance {
             });
             prepareProcess(builder);
             // Diagnostic: confirm the LD_PRELOAD / LD_LIBRARY_PATH targets exist
-            // before spawn — a missing one sinks crosvm silently as exit 127.
+            // before spawn -- a missing one sinks crosvm silently as exit 127.
             try {
                 var libSimple = new File(DATA_DIR, "lib/libsimpledump.so");
                 var libCompat = new File(DATA_DIR, fmt("lib/libcompat_a%s.so", android.os.Build.VERSION.RELEASE));

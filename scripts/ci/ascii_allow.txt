@@ -30,3 +30,7 @@ app/src/main/vendor/*
 # Third-party / tool-generated files we don't hand-edit.
 LICENSE.txt
 gradlew
+
+# libvncserver is vendored (app/src/main/cpp/libvncserver): AUTHORS, ChangeLog and
+# its own CI config carry non-ASCII bytes from upstream. Kept as published.
+app/src/main/cpp/libvncserver/*

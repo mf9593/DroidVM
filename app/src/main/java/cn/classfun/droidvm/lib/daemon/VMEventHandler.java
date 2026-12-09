@@ -254,7 +254,7 @@ public final class VMEventHandler implements
                 // A stop timed out with crosvm in D state: no exit event will arrive, and no
                 // signal can clear the Gunyah slot.
                 GunyahWarningStore.recordBusy(appContext,
-                    data.optString("detail", "crosvm 卡在 D 状态"),
+                    data.optString("detail", "crosvm stuck in D state"),
                     data.optString("vm_id", ""), vmName);
             } else if (event.equals("rebooting")) {
                 queueActivityTask(act -> Toast.makeText(

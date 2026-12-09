@@ -650,7 +650,7 @@
                             android:textAppearance="?attr/textAppearanceBodySmall"
                             android:textColor="?attr/colorOnSurface"
                             android:visibility="gone"
-                            tools:text="错误：MEM_ACCEPT (error 0x15) · 退出码 1" />
+                            tools:text="Error: MEM_ACCEPT (error 0x15) &#183; exit code 1" />
                     </LinearLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>

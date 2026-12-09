@@ -30,7 +30,7 @@ public final class RunUtils {
      * Enable or disable no-root mode. When enabled, all shell commands
      * run as the current user via UserRunContext instead of routing
      * through su. Commands that need root (bridge creation, TAP setup,
-     * sysctl writes, etc.) will fail — callers should check isNoRootMode()
+     * sysctl writes, etc.) will fail -- callers should check isNoRootMode()
      * and skip privileged operations.
      */
     public static void setNoRootMode(boolean enabled) {

@@ -434,7 +434,7 @@ public final class VMInstance extends VMConfig {
                         + "a full reboot is required", getName()));
                     try {
                         var extra = new JSONObject();
-                        extra.put("detail", "crosvm 卡在 D 状态");
+                        extra.put("detail", "crosvm stuck in D state");
                         fireEvent("gunyah_stuck", extra);
                     } catch (JSONException ignored) {
                     }
