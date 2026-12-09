@@ -111,8 +111,7 @@ public final class NetworkInstance extends NetworkConfig {
             // start network" on its own names neither the step nor the errno. Put the reason
             // where the daemon log already lives.
             try {
-                cn.classfun.droidvm.daemon.Daemon.debugLog(
-                    "Network " + getName() + " start failed: " + e);
+                cn.classfun.droidvm.daemon.Daemon.debugLog(fmt("Network %s start failed: %s", getName(), e));
                 cn.classfun.droidvm.daemon.Daemon.debugLog(Log.getStackTraceString(e));
             } catch (Exception ignored) {
             }

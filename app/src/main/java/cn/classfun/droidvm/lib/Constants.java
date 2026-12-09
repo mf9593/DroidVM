@@ -33,10 +33,10 @@ public final class Constants {
     public static final String GITHUB_OWNER = "mf9593";
     public static final String GITHUB_REPO = "DroidVM";
     public static final String GITHUB_REPO_URL =
-        "https://github.com/" + GITHUB_OWNER + "/" + GITHUB_REPO;
+        "https://github.com/" + GITHUB_OWNER + "/" + GITHUB_REPO;   // concat-ok: constant
     /** The project this fork came from, kept for attribution and upstream bug reports. */
     public static final String GITHUB_UPSTREAM_URL = "https://github.com/Droid-VM/DroidVM";
-    public static final String GITHUB_ISSUE_URL = GITHUB_REPO_URL + "/issues";
+    public static final String GITHUB_ISSUE_URL = GITHUB_REPO_URL + "/issues";   // concat-ok
     // droidvm + daemon are CMake-built and shipped as APK assets. The
     // third-party daemons (gvswitch/pbridge/bridgedhcp/netbox) and lbx now
     // arrive via the prebuilt tar.xz, extracted to DATA/bin/<name>.

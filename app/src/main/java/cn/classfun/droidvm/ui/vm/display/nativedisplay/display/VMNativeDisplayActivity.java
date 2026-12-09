@@ -350,7 +350,7 @@ public final class VMNativeDisplayActivity extends AppCompatActivity
      * and from the daemon broker callback (which may arrive later or not at all).
      */
     private void startDisplaySource() {
-        dbg("startDisplaySource vmKey=" + vmKey);
+        dbg(fmt("startDisplaySource vmKey=%s", vmKey));
         if (displaySource != null) return;
         displaySource = new NativeSurfaceSource(
             surfaceView, guestWidth, guestHeight,
@@ -389,7 +389,7 @@ public final class VMNativeDisplayActivity extends AppCompatActivity
         try {
             var f = new java.io.File(getFilesDir(), "native-display-debug.log");
             try (var w = new java.io.FileWriter(f, true)) {
-                w.write(System.currentTimeMillis() + " Activity: " + msg + "\n");
+                w.write(fmt("%s Activity: %s\n", System.currentTimeMillis(), msg));
             }
         } catch (Exception ignored) {
         }
@@ -401,20 +401,20 @@ public final class VMNativeDisplayActivity extends AppCompatActivity
             var sm = Class.forName("android.os.ServiceManager");
             var get = sm.getMethod("getService", String.class);
             var binder = (IBinder) get.invoke(null, vmKey);
-            dbg("direct ServiceManager " + vmKey + " -> " + (binder != null));
+            dbg(fmt("direct ServiceManager %s -> %s", vmKey, (binder != null)));
             if (binder != null) return binder;
         } catch (Exception e) {
-            dbg("direct ServiceManager failed: " + e);
+            dbg(fmt("direct ServiceManager failed: %s", e));
         }
         var svc = displayAttach != null ? displayAttach.getService() : null;
-        dbg("daemon broker service -> " + (svc != null));
+        dbg(fmt("daemon broker service -> %s", (svc != null)));
         if (svc == null) return null;
         try {
             var binder = svc.waitForDisplayBinder(vmKey);
-            dbg("broker waitForDisplayBinder -> " + (binder != null));
+            dbg(fmt("broker waitForDisplayBinder -> %s", (binder != null)));
             return binder;
         } catch (Exception e) {
-            dbg("broker waitForDisplayBinder failed: " + e);
+            dbg(fmt("broker waitForDisplayBinder failed: %s", e));
             return null;
         }
     }

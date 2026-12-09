@@ -3,6 +3,8 @@
 // Additional permissions apply; see ADDITIONAL-PERMISSIONS in the repository root.
 package cn.classfun.droidvm.lib.utils;
 
+import static cn.classfun.droidvm.lib.utils.StringUtils.fmt;
+
 import android.util.Log;
 
 import androidx.annotation.NonNull;
@@ -201,8 +203,8 @@ public final class MemoryUtils {
         }
         out.sort((a, b) -> Long.compare(b.rssMb, a.rssMb));
         if (out.size() > limit) out.subList(limit, out.size()).clear();
-        Log.d(TAG, "heavyApps: ps exit=" + result.getCode()
-            + ", candidates=" + out.size() + (out.isEmpty() ? "" : ", top=" + out.get(0).packageName));
+        Log.d(TAG, fmt("heavyApps: ps exit=%s, candidates=%s%s", result.getCode(), out.size(),
+            (out.isEmpty() ? "" : fmt(", top=%s", out.get(0).packageName))));
         return out;
     }
 
@@ -221,7 +223,7 @@ public final class MemoryUtils {
     public static void forceStop(@NonNull String packageName) {
         if (!PACKAGE.matcher(packageName).matches()) return;
         if (!isStoppable(packageName)) return;
-        RunUtils.runQuiet("/system/bin/am force-stop " + RunUtils.escapedString(packageName));
+        RunUtils.runQuiet(fmt("/system/bin/am force-stop %s", RunUtils.escapedString(packageName)));
     }
 
     /** "12.3 GB" -- one decimal is enough for a go/no-go decision. */

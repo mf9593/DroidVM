@@ -441,7 +441,7 @@ public final class AssetUtils {
         // A binary dropped into DATA/bin is a deliberate override: bin/ is outside the
         // prebuilt hash manifest (which covers usr/bin), so replacing crosvm there survives
         // app updates and prebuilt re-extraction. Fall back to the packaged usr/bin copy.
-        var override = new File(DATA_DIR, "bin/" + name);
+        var override = new File(DATA_DIR, fmt("bin/%s", name));
         if (override.isFile()) return override.getAbsolutePath();
         return pathJoin(DATA_DIR, "usr", "bin", name);
     }

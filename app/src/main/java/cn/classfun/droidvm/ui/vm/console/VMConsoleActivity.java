@@ -166,8 +166,8 @@ public final class VMConsoleActivity extends AppCompatActivity {
         var binaryPath = getAssetBinaryPath("droidvm");
         var binaryFile = new File(binaryPath);
         if (!binaryFile.exists()) {
-            Toast.makeText(this, "droidvm binary not found at " + binaryPath + ", please reinstall the app", LENGTH_SHORT).show();
-            Log.e(TAG, "droidvm binary not found at " + binaryPath);
+            Toast.makeText(this, fmt("droidvm binary not found at %s, please reinstall the app", binaryPath), LENGTH_SHORT).show();
+            Log.e(TAG, fmt("droidvm binary not found at %s", binaryPath));
             return;
         }
         if (!binaryFile.canExecute()) {

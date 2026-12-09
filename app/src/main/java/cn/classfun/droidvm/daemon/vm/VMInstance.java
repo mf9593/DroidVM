@@ -234,7 +234,7 @@ public final class VMInstance extends VMConfig {
                 Log.w(TAG, fmt("VM %s is not stopped (state=%s), cannot start",
                     getId(), state.name()));
                 try {
-                    Daemon.debugLog("VM " + getName() + " start denied: state=" + state);
+                    Daemon.debugLog(fmt("VM %s start denied: state=%s", getName(), state));
                 } catch (Exception ignored) {
                 }
                 return false;
@@ -242,7 +242,7 @@ public final class VMInstance extends VMConfig {
             joinThreads(1000);
             if (!setupTaps()) {
                 try {
-                    Daemon.debugLog("VM " + getName() + " start denied: setupTaps failed");
+                    Daemon.debugLog(fmt("VM %s start denied: setupTaps failed", getName()));
                 } catch (Exception ignored) {
                 }
                 return false;
@@ -256,7 +256,7 @@ public final class VMInstance extends VMConfig {
             workerThread.setDaemon(true);
             workerThread.start();
             try {
-                Daemon.debugLog("VM " + getName() + " worker VM-" + vmIdStr + " launched, state=STARTING");
+                Daemon.debugLog(fmt("VM %s worker VM-%s launched, state=STARTING", getName(), vmIdStr));
             } catch (Exception ignored) {
             }
             Log.i(TAG, fmt(
@@ -537,7 +537,7 @@ public final class VMInstance extends VMConfig {
         gunyahBusyReported = false;
         gunyahReadyReported = false;
         try {
-            Daemon.debugLog("VM " + getName() + " runVM start (backend=" + inst.getClass().getSimpleName() + ")");
+            Daemon.debugLog(fmt("VM %s runVM start (backend=%s)", getName(), inst.getClass().getSimpleName()));
         } catch (Exception ignored) {
         }
         try {
@@ -547,7 +547,7 @@ public final class VMInstance extends VMConfig {
         } catch (Exception e) {
             Log.e(TAG, fmt("VM %s: boot resolution failed", getName()), e);
             try {
-                Daemon.debugLog("VM " + getName() + ": boot resolution failed: " + e);
+                Daemon.debugLog(fmt("VM %s: boot resolution failed: %s", getName(), e));
                 Daemon.debugLog(android.util.Log.getStackTraceString(e));
             } catch (Exception ignored) {
             }
@@ -572,7 +572,7 @@ public final class VMInstance extends VMConfig {
             result.setProcess(null);
         }
         try {
-            Daemon.debugLog("VM " + getName() + ": start result success=" + result.isSuccess());
+            Daemon.debugLog(fmt("VM %s: start result success=%s", getName(), result.isSuccess()));
         } catch (Exception ignored) {
         }
         if (!result.isSuccess()) {
@@ -592,7 +592,7 @@ public final class VMInstance extends VMConfig {
         int code = process.waitFor();
         long ranForMs = System.currentTimeMillis() - ranFrom;
         try {
-            Daemon.debugLog("VM " + getName() + ": crosvm exited code=" + code + " ran=" + ranForMs + "ms");
+            Daemon.debugLog(fmt("VM %s: crosvm exited code=%s ran=%sms", getName(), code, ranForMs));
         } catch (Exception ignored) {
         }
         for (var stream : inst.streams.values()) {
@@ -618,9 +618,9 @@ public final class VMInstance extends VMConfig {
                 Daemon.debugLog(fmt("VM %s: exit code=%d (ran=%dms), stdout=%d bytes, stderr=%d bytes\n",
                     getName(), code, ranForMs, stdoutBuf.length(), stderrBuf.length()));
                 if (!stderrBuf.isBlank())
-                    Daemon.debugLog("VM %s stderr:\n" + stderrBuf);
+                    Daemon.debugLog(fmt("VM %%s stderr:\n%s", stderrBuf));
                 if (!stdoutBuf.isBlank())
-                    Daemon.debugLog("VM %s stdout:\n" + stdoutBuf);
+                    Daemon.debugLog(fmt("VM %%s stdout:\n%s", stdoutBuf));
             }
         } catch (Exception ignored) {
         }
@@ -839,8 +839,7 @@ public final class VMInstance extends VMConfig {
                 // and the battery of logcat we cannot read never sees the process's last words.
                 if (streamName.equals("stderr")) {
                     try {
-                        Daemon.debugLog("VM " + getName() + " " + streamName + ": " +
-                            new String(buf, 0, n, java.nio.charset.StandardCharsets.UTF_8).trim());
+                        Daemon.debugLog(fmt("VM %s %s: %s", getName(), streamName, new String(buf, 0, n, java.nio.charset.StandardCharsets.UTF_8).trim()));
                     } catch (Exception ignored) {
                     }
                 }

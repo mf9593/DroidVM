@@ -63,7 +63,7 @@ public final class Daemon {
                 w.write(fmt("[%s] %s\n", java.time.LocalDateTime.now(), msg));
             }
         } catch (Exception e) {
-            Log.w(TAG, "debugLog failed: " + e.getMessage());
+            Log.w(TAG, fmt("debugLog failed: %s", e.getMessage()));
         }
     }
 
@@ -79,7 +79,7 @@ public final class Daemon {
             Thread.UncaughtExceptionHandler prev = Thread.getDefaultUncaughtExceptionHandler();
             Thread.setDefaultUncaughtExceptionHandler((t, e) -> {
                 try {
-                    debugLog("UNCAUGHT in thread " + t.getName() + ": " + e);
+                    debugLog(fmt("UNCAUGHT in thread %s: %s", t.getName(), e));
                     debugLog(android.util.Log.getStackTraceString(e));
                 } catch (Exception ignored) {
                 }
@@ -326,7 +326,7 @@ public final class Daemon {
         // start uses nativePipe()/nativePollIn() etc., so loading here is required
         // for any VM to boot. load() is idempotent and safe to call again.
         UnixHelper.load();
-        debugLog("startInProcess(force=" + force + ")");
+        debugLog(fmt("startInProcess(force=%s)", force));
         if (runningInProcess) {
             debugLog("Daemon already running in-process, skipping");
             return false;
@@ -343,20 +343,20 @@ public final class Daemon {
         try {
             daemonHash = getMyHash();
             Log.i(TAG, fmt("DroidVM Daemon hash: %s", daemonHash));
-            debugLog("Daemon started in-process pid=" + myPid() + " hash=" + daemonHash + " vcode=" + VERSION_CODE + " name=" + VERSION_NAME);
+            debugLog(fmt("Daemon started in-process pid=%s hash=%s vcode=%s name=%s", myPid(), daemonHash, VERSION_CODE, VERSION_NAME));
         } catch (Exception e) {
             Log.e(TAG, "Failed to compute daemon hash", e);
-            debugLog("Daemon hash failed: " + e);
+            debugLog(fmt("Daemon hash failed: %s", e));
         }
         writePidFile();
-        debugLog("PID file written, pid=" + myPid());
+        debugLog(fmt("PID file written, pid=%s", myPid()));
         writeTokenFile();
         debugLog("Token file written");
         try {
             inProcessServer = new Server();
             debugLog("Server created");
         } catch (Exception e) {
-            debugLog("Server creation failed: " + e);
+            debugLog(fmt("Server creation failed: %s", e));
             Log.e(TAG, "Failed to create Server, cleaning up", e);
             runningInProcess = false;
             try { if (lockChannel != null) lockChannel.close(); } catch (Exception ignored) {}
@@ -377,18 +377,16 @@ public final class Daemon {
         // sees only "setupTaps failed"; record which identity it actually got.
         try {
             var probe = cn.classfun.droidvm.lib.utils.RunUtils.runQuiet("id");
-            debugLog("root probe: exit=" + probe.getCode()
-                + " out=" + probe.getOutString().trim()
-                + " err=" + probe.getErrString().trim());
+            debugLog(fmt("root probe: exit=%s out=%s err=%s", probe.getCode(), probe.getOutString().trim(), probe.getErrString().trim()));
         } catch (Exception e) {
-            debugLog("root probe failed: " + e);
+            debugLog(fmt("root probe failed: %s", e));
         }
         Log.i(TAG, "Daemon started in-process (no-root mode)");
         return true;
     }
 
     public static void stopInProcess() {
-        debugLog("stopInProcess: called, runningInProcess=" + runningInProcess);
+        debugLog(fmt("stopInProcess: called, runningInProcess=%s", runningInProcess));
         if (!runningInProcess) return;
         runningInProcess = false;
         if (inProcessServer != null) {
@@ -440,7 +438,7 @@ public final class Daemon {
         daemonHash = getMyHash();
         Log.i(TAG, fmt("DroidVM Daemon hash: %s", daemonHash));
         try {
-            debugLog("Daemon started pid=" + myPid() + " hash=" + daemonHash + " vcode=" + VERSION_CODE + " name=" + VERSION_NAME);
+            debugLog(fmt("Daemon started pid=%s hash=%s vcode=%s name=%s", myPid(), daemonHash, VERSION_CODE, VERSION_NAME));
         } catch (Exception ignored) {
         }
         writePidFile();

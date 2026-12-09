@@ -57,18 +57,18 @@ public final class VMAutoDetect {
         try {
             var sharedDir = new File(SHARED_DIR);
             if (!sharedDir.isDirectory()) {
-                Log.i(TAG, "Shared directory does not exist: " + SHARED_DIR);
+                Log.i(TAG, fmt("Shared directory does not exist: %s", SHARED_DIR));
                 return result;
             }
 
             // Collect disk image files (non-recursive, top-level only)
             var diskFiles = findDiskImages(sharedDir);
             if (diskFiles.isEmpty()) {
-                Log.i(TAG, "No disk images found in " + SHARED_DIR);
+                Log.i(TAG, fmt("No disk images found in %s", SHARED_DIR));
                 return result;
             }
 
-            Log.i(TAG, "Found " + diskFiles.size() + " disk image(s) in " + SHARED_DIR);
+            Log.i(TAG, fmt("Found %s disk image(s) in %s", diskFiles.size(), SHARED_DIR));
 
             // Collect every disk path already owned by an existing VM. Checking only the
             // boot image is not enough: a VM can boot from an ISO while its operating-system
@@ -82,7 +82,7 @@ public final class VMAutoDetect {
             for (var diskFile : diskFiles) {
                 var absPath = diskFile.getAbsolutePath();
                 if (referencedPaths.contains(canonicalPath(absPath))) {
-                    Log.d(TAG, "Disk already referenced by existing VM: " + absPath);
+                    Log.d(TAG, fmt("Disk already referenced by existing VM: %s", absPath));
                     continue;
                 }
 
@@ -99,11 +99,11 @@ public final class VMAutoDetect {
                     continue;
                 }
                 if (belongsToExistingVM(store, diskFile)) {
-                    Log.i(TAG, "Skipping disk inside an existing VM folder: " + absPath);
+                    Log.i(TAG, fmt("Skipping disk inside an existing VM folder: %s", absPath));
                     continue;
                 }
 
-                Log.i(TAG, "Importing disk image as new VM: " + absPath);
+                Log.i(TAG, fmt("Importing disk image as new VM: %s", absPath));
                 var config = createVMForDisk(context, store, diskFile, absPath);
                 store.add(config);
                 result.add(config);
@@ -112,7 +112,7 @@ public final class VMAutoDetect {
 
             if (modified) {
                 store.save(context);
-                Log.i(TAG, "Saved store with " + result.size() + " newly imported VM(s)");
+                Log.i(TAG, fmt("Saved store with %s newly imported VM(s)", result.size()));
             }
         } catch (Exception e) {
             Log.e(TAG, "Failed to auto-detect VM disks", e);
@@ -172,7 +172,7 @@ public final class VMAutoDetect {
         if (findDiskImages(parent).size() != 1) return null;
         disk.set("path", absPath);
         if (disk.optString("cache", "").isEmpty()) disk.set("cache", "writeback");
-        Log.i(TAG, "Adopted missing disk for VM '" + vm.getName() + "': " + absPath);
+        Log.i(TAG, fmt("Adopted missing disk for VM '%s': %s", vm.getName(), absPath));
         return vm;
     }
 
@@ -247,7 +247,7 @@ public final class VMAutoDetect {
             vmName = fmt("%s (%d)", baseName, idx++);
         }
         config.setName(vmName);
-        Log.i(TAG, "Created VM '" + vmName + "' for disk: " + diskName);
+        Log.i(TAG, fmt("Created VM '%s' for disk: %s", vmName, diskName));
 
         // Set the disk path in the disks array
         var disks = config.item.opt("disks", (DataItem) null);
@@ -269,7 +269,7 @@ public final class VMAutoDetect {
         // Disable hugepages for imported VMs (no-root mode)
         config.item.set("hugepages", false);
 
-        Log.i(TAG, "Created VM config for disk: " + absPath);
+        Log.i(TAG, fmt("Created VM config for disk: %s", absPath));
         return config;
     }
 }

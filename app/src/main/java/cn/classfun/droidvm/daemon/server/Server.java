@@ -111,25 +111,25 @@ public final class Server {
             serverSocket = new ServerSocket();
             serverSocket.setReuseAddress(true);
             serverSocket.bind(sockAddr);
-            Daemon.debugLog("Server socket bound on " + sockAddr);
+            Daemon.debugLog(fmt("Server socket bound on %s", sockAddr));
         } catch (Exception e) {
-            Daemon.debugLog("Server socket failed: " + e);
+            Daemon.debugLog(fmt("Server socket failed: %s", e));
             Log.e(TAG, "Failed to start server socket", e);
             return;
         }
         writePortFile(sockAddr.getPort());
-        Daemon.debugLog("Port file written, port=" + sockAddr.getPort());
+        Daemon.debugLog(fmt("Port file written, port=%s", sockAddr.getPort()));
         // Set running=true and start accept loop BEFORE autoUpAsync so connections
         // aren't blocked while VMs are being auto-started.
         runningThread = Thread.currentThread();
         running = true;
-        Daemon.debugLog("Server running, accepting connections on " + sockAddr);
+        Daemon.debugLog(fmt("Server running, accepting connections on %s", sockAddr));
         // Auto-start VMs in a separate thread so the accept loop is never blocked.
         Thread autoUpThread = new Thread(() -> {
             try {
                 context.getVMs().autoUpAsync();
             } catch (Exception e) {
-                Daemon.debugLog("autoUpAsync failed: " + e);
+                Daemon.debugLog(fmt("autoUpAsync failed: %s", e));
                 Log.w(TAG, "autoUpAsync failed", e);
             }
         }, "DaemonAutoUp");
@@ -139,7 +139,7 @@ public final class Server {
             Log.d(TAG, fmt("DroidVM Daemon is listening on %s", sockAddr.toString()));
             while (running) try {
                 var client = serverSocket.accept();
-                Daemon.debugLog("Accepted client connection from " + client.getRemoteSocketAddress());
+                Daemon.debugLog(fmt("Accepted client connection from %s", client.getRemoteSocketAddress()));
                 Log.d(TAG, "Accepted new client connection");
                 runOnPool(() -> handleClient(client));
                 Thread.sleep(0);

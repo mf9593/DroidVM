@@ -140,17 +140,17 @@ public final class CrosvmBackendInstance extends VMBackendInstance {
     @Override
     public VMStartResult start() {
         var result = new VMStartResult();
-        Daemon.debugLog("CrosvmBackendInstance.start begin " + config.getName());
+        Daemon.debugLog(fmt("CrosvmBackendInstance.start begin %s", config.getName()));
         if (!new File(RUN_PATH).mkdirs())
             Log.w(TAG, fmt("Failed to create run directory: %s", RUN_PATH));
         try {
             resolveSerialPorts();
-            Daemon.debugLog("CrosvmBackendInstance: serial ports resolved=" + resolvedSerials.size());
+            Daemon.debugLog(fmt("CrosvmBackendInstance: serial ports resolved=%s", resolvedSerials.size()));
         } catch (IOException e) {
             // A refused serial slot fails the whole start; the reason lands on the stdio
             // console where every other boot failure already goes.
             Log.e(TAG, "Serial setup refused", e);
-            Daemon.debugLog("CrosvmBackendInstance: serial setup refused: " + e);
+            Daemon.debugLog(fmt("CrosvmBackendInstance: serial setup refused: %s", e));
             stdioStream.appendBuffer(fmt("serial setup failed: %s\n", e.getMessage()));
             closeSerialPorts();
             return result;
@@ -187,7 +187,7 @@ public final class CrosvmBackendInstance extends VMBackendInstance {
                 // to attempt: fail here, with the path and its length on the console the user is
                 // already looking at, the way a refused serial slot does.
                 Log.e(TAG, "Display input socket path refused", e);
-                Daemon.debugLog("CrosvmBackendInstance: display input socket path refused: " + e);
+                Daemon.debugLog(fmt("CrosvmBackendInstance: display input socket path refused: %s", e));
                 stdioStream.appendBuffer(fmt("display input setup failed: %s\n", e.getMessage()));
                 inputBridge.release();
                 closeSerialPorts();
@@ -222,7 +222,7 @@ public final class CrosvmBackendInstance extends VMBackendInstance {
             for (var a : args) cmd.append(' ').append(shellQuote(a));
             args = new ArrayList<>(List.of("/system/bin/su", "-c", cmd.toString()));
             Log.i(TAG, fmt("Executing via su: %s", cmd));
-            Daemon.debugLog("CrosvmBackendInstance: exec via su " + cmd);
+            Daemon.debugLog(fmt("CrosvmBackendInstance: exec via su %s", cmd));
         }
         try {
             var builder = new NativeProcess.Builder(args.toArray(new String[0]));
@@ -261,13 +261,16 @@ public final class CrosvmBackendInstance extends VMBackendInstance {
                 var libCompat = new File(DATA_DIR, fmt("lib/libcompat_a%s.so", android.os.Build.VERSION.RELEASE));
                 var libVnc = new File(DATA_DIR, "usr/lib/libvncserver.so");
                 var crosvmBin = new File(DATA_DIR, "usr/bin/crosvm");
-                Daemon.debugLog("CrosvmBackendInstance: pre-spawn checks libsimpledump=" +
-                    libSimple.exists() + "/" + libSimple.length() + " libcompat=" +
-                    libCompat.getAbsolutePath() + "/" + libCompat.exists() +
-                    " libvncserver=" + libVnc.exists() + "/" + libVnc.length() +
-                    " crosvm=" + crosvmBin.exists() + "/" + crosvmBin.length() +
-                    " LD_LIBRARY_PATH=" + fmt("%s:%s", pathJoin(DATA_DIR, "lib"), pathJoin(DATA_DIR, "usr", "lib")) +
-                    " LD_PRELOAD=" + fmt("%s:%s", pathJoin(DATA_DIR, "lib", "libsimpledump.so"), pathJoin(DATA_DIR, "lib", fmt("libcompat_a%s.so", android.os.Build.VERSION.RELEASE))));
+                Daemon.debugLog(fmt("CrosvmBackendInstance: pre-spawn checks "
+                    + "libsimpledump=%s/%s libcompat=%s/%s libvncserver=%s/%s crosvm=%s/%s "
+                    + "LD_LIBRARY_PATH=%s LD_PRELOAD=%s",
+                    libSimple.exists(), libSimple.length(),
+                    libCompat.getAbsolutePath(), libCompat.exists(),
+                    libVnc.exists(), libVnc.length(),
+                    crosvmBin.exists(), crosvmBin.length(),
+                    fmt("%s:%s", pathJoin(DATA_DIR, "lib"), pathJoin(DATA_DIR, "usr", "lib")),
+                    fmt("%s:%s", pathJoin(DATA_DIR, "lib", "libsimpledump.so"),
+                        pathJoin(DATA_DIR, "lib", fmt("libcompat_a%s.so", android.os.Build.VERSION.RELEASE)))));
             } catch (Exception ignored) {
             }
             applyGfxstreamEnv(builder);
@@ -280,7 +283,7 @@ public final class CrosvmBackendInstance extends VMBackendInstance {
                 }
             }
             try {
-                Daemon.debugLog("CrosvmBackendInstance: spawning crosvm " + args.get(0));
+                Daemon.debugLog(fmt("CrosvmBackendInstance: spawning crosvm %s", args.get(0)));
             } catch (Exception ignored) {
             }
             var process = builder.start();
@@ -288,7 +291,7 @@ public final class CrosvmBackendInstance extends VMBackendInstance {
                 // trace the spawn: a silent failure here (binary missing, LD_LIBRARY_PATH
                 // wrong) is invisible in logcat, but the console may show nothing.
                 try {
-                    Daemon.debugLog("CrosvmBackendInstance: crosvm spawned pid=" + process.pid());
+                    Daemon.debugLog(fmt("CrosvmBackendInstance: crosvm spawned pid=%s", process.pid()));
                 } catch (Exception ignored) {
                 }
             }
@@ -300,7 +303,7 @@ public final class CrosvmBackendInstance extends VMBackendInstance {
         } catch (IOException e) {
             Log.e(TAG, "Failed to start crosvm process", e);
             try {
-                Daemon.debugLog("crosvm start failed: " + e.getMessage());
+                Daemon.debugLog(fmt("crosvm start failed: %s", e.getMessage()));
                 Daemon.debugLog(android.util.Log.getStackTraceString(e));
             } catch (Exception ignored) {
             }
@@ -573,8 +576,8 @@ public final class CrosvmBackendInstance extends VMBackendInstance {
         long hpTotal = hugepageTotalPages();
         boolean hpUsable = hpTotal > 0;
         if (hpModule && !hpUsable)
-            Log.i(TAG, "gh_hugepage_reserve is loaded but the kernel has no hugetlbfs pool"
-                + " (HugePages_Total=" + hpTotal + "); starting without --hugepages");
+            Log.i(TAG, fmt("gh_hugepage_reserve is loaded but the kernel has no hugetlbfs"
+                + " pool (HugePages_Total=%s); starting without --hugepages", hpTotal));
         if (!RunUtils.isNoRootMode() && item.optBoolean("hugepages", true) && hpUsable)
             args.add("--hugepages");
         if (!RunUtils.isNoRootMode() && hpModule) {
@@ -656,7 +659,7 @@ public final class CrosvmBackendInstance extends VMBackendInstance {
     private void logCommand(List<String> args) {
         var sb = new StringBuilder();
         for (var a : args) sb.append(' ').append(a);
-        Daemon.debugLog("CrosvmBackendInstance: command: " + sb);
+        Daemon.debugLog(fmt("CrosvmBackendInstance: command: %s", sb));
     }
 
     private static long pflashBlockSize(@NonNull String path) {
@@ -907,7 +910,7 @@ public final class CrosvmBackendInstance extends VMBackendInstance {
             Log.w(TAG, "gunyah_host_share could not be loaded; crosvm will fail at GH_VM_START");
         }
         try {
-            Daemon.debugLog("CrosvmBackendInstance: gunyah_host_share loaded=" + loaded);
+            Daemon.debugLog(fmt("CrosvmBackendInstance: gunyah_host_share loaded=%s", loaded));
         } catch (Exception ignored) {
         }
     }
@@ -1345,7 +1348,7 @@ public final class CrosvmBackendInstance extends VMBackendInstance {
         // that aborts in gfxstream ("No physical devices available"), and it is not visible in
         // the command line. Record the decision where the daemon log already lives.
         try {
-            Daemon.debugLog("gpu ICD: api=" + api + " systemDriver=" + systemDriver);
+            Daemon.debugLog(fmt("gpu ICD: api=%s systemDriver=%s", api, systemDriver));
         } catch (Exception ignored) {
         }
         if (!systemDriver) {
@@ -1916,7 +1919,7 @@ public final class CrosvmBackendInstance extends VMBackendInstance {
             if (avail < 0 || avail >= want) return;
             if (!flushed) {
                 flushed = true;
-                Log.i(TAG, "host memory " + avail + "MB < " + want + "MB, dropping caches first");
+                Log.i(TAG, fmt("host memory %sMB < %sMB, dropping caches first", avail, want));
                 RunUtils.runQuiet("sync; echo 3 > /proc/sys/vm/drop_caches");
             } else {
                 try {
@@ -1927,8 +1930,7 @@ public final class CrosvmBackendInstance extends VMBackendInstance {
                 }
             }
         }
-        Log.w(TAG, "starting anyway with " + hostAvailableMb() + "MB available (want "
-            + want + "MB); GH-SHIM may refuse MEM_ACCEPT");
+        Log.w(TAG, fmt("starting anyway with %sMB available (want %sMB); GH-SHIM may refuse MEM_ACCEPT", hostAvailableMb(), want));
     }
 
     /**
@@ -1970,10 +1972,10 @@ public final class CrosvmBackendInstance extends VMBackendInstance {
             var result = RunUtils.runQuiet("test -d /sys/module/gh_hugepage_reserve && echo yes || echo no");
             boolean loaded = result.getOutString().trim().equals("yes");
             hpModuleCache = loaded ? Boolean.TRUE : null;
-            Log.i(TAG, "gh_hugepage_reserve loaded: " + loaded);
+            Log.i(TAG, fmt("gh_hugepage_reserve loaded: %s", loaded));
             return loaded;
         } catch (Exception e) {
-            Log.i(TAG, "Failed to check gh_hugepage_reserve: " + e.getMessage());
+            Log.i(TAG, fmt("Failed to check gh_hugepage_reserve: %s", e.getMessage()));
             hpModuleCache = null;
             return false;
         }
@@ -2043,7 +2045,7 @@ public final class CrosvmBackendInstance extends VMBackendInstance {
         for (var p : paths) {
             RunUtils.runQuiet("insmod %s 2>&1", p);
             if (isHugepageModuleLoaded()) {
-                Log.i(TAG, "gh_hugepage_reserve loaded via insmod: " + p);
+                Log.i(TAG, fmt("gh_hugepage_reserve loaded via insmod: %s", p));
                 return true;
             }
         }
@@ -2054,7 +2056,7 @@ public final class CrosvmBackendInstance extends VMBackendInstance {
         if (!foundPath.isEmpty()) {
             RunUtils.runQuiet("insmod %s 2>&1", foundPath);
             if (isHugepageModuleLoaded()) {
-                Log.i(TAG, "gh_hugepage_reserve loaded via insmod (found): " + foundPath);
+                Log.i(TAG, fmt("gh_hugepage_reserve loaded via insmod (found): %s", foundPath));
                 return true;
             }
         }
@@ -2069,6 +2071,6 @@ public final class CrosvmBackendInstance extends VMBackendInstance {
      */
     @NonNull
     private static String shellQuote(@NonNull String s) {
-        return "'" + s.replace("'", "'\\''") + "'";
+        return "'" + s.replace("'", "'\\''") + "'";   // concat-ok: shell quoting
     }
 }

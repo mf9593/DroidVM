@@ -3,6 +3,8 @@
 // Additional permissions apply; see ADDITIONAL-PERMISSIONS in the repository root.
 package cn.classfun.droidvm;
 
+import static cn.classfun.droidvm.lib.utils.StringUtils.fmt;
+
 import android.app.Application;
 import android.util.Log;
 
@@ -108,18 +110,18 @@ public final class DroidVMApp extends Application {
             for (var path : suPaths) {
                 var file = new File(path);
                 if (file.exists()) {
-                    Log.i(TAG, "Root available at: " + path);
+                    Log.i(TAG, fmt("Root available at: %s", path));
                     return true;
                 }
             }
             // Also try findExecute as fallback
             var su = FileUtils.findExecute("su", null);
             if (su != null) {
-                Log.i(TAG, "Root available at: " + su);
+                Log.i(TAG, fmt("Root available at: %s", su));
                 return true;
             }
         } catch (Throwable e) {
-            Log.i(TAG, "Root check failed: " + e.getMessage());
+            Log.i(TAG, fmt("Root check failed: %s", e.getMessage()));
         }
         return false;
     }

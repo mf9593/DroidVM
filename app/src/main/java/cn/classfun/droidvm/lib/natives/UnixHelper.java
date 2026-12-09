@@ -111,19 +111,19 @@ public final class UnixHelper {
             Log.i(TAG, "Loaded native library libunixhelper.so (loadLibrary)");
             return;
         } catch (UnsatisfiedLinkError e) {
-            dbg("System.loadLibrary(unixhelper) failed: " + e);
+            dbg(fmt("System.loadLibrary(unixhelper) failed: %s", e));
             Log.e(TAG, "loadLibrary(unixhelper) failed", e);
         }
         // 2) The extracted copy under the app's data directory.
         var libPath = pathJoin(DATA_DIR, "lib", LIB_NAME);
         try {
             System.load(libPath);
-            dbg("libunixhelper loaded from " + libPath);
+            dbg(fmt("libunixhelper loaded from %s", libPath));
             loaded = true;
             Log.i(TAG, fmt("Loaded native library: %s", libPath));
             return;
         } catch (Throwable e) {
-            dbg("System.load(" + libPath + ") failed: " + e);
+            dbg(fmt("System.load(%s) failed: %s", libPath, e));
             Log.e(TAG, fmt("Failed to load native library: %s", libPath), e);
         }
     }

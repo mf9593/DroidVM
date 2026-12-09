@@ -330,7 +330,7 @@ public final class VMEventHandler implements
                 return false;
             }
             try {
-                Daemon.debugLog("Hash mismatch: daemon=" + daemonHash + " app=" + localHash + " daemon_vcode=" + daemonVersionCode + " app_vcode=" + localVersionCode);
+                Daemon.debugLog(fmt("Hash mismatch: daemon=%s app=%s daemon_vcode=%s app_vcode=%s", daemonHash, localHash, daemonVersionCode, localVersionCode));
             } catch (Exception ignored) {
             }
             Log.w(TAG, fmt("Daemon hash mismatch: daemon=%s app=%s", daemonHash, localHash));

@@ -237,7 +237,7 @@ public final class DaemonConnection {
             } catch (InterruptedException ignored) {
                 continue;
             } catch (Exception e) {
-                Daemon.debugLog("connectionLoop: exception: " + e);
+                Daemon.debugLog(fmt("connectionLoop: exception: %s", e));
                 if (running) {
                     int failures = consecutiveFailures.incrementAndGet();
                     if (failures <= 3) {

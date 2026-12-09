@@ -27,7 +27,7 @@ public final class StartHandler extends RequestHandler {
     public void handle(@NonNull ClientRequest request) throws Exception {
         var params = request.getParams();
         var vmId = params.optString("vm_id", "");
-        Daemon.debugLog("vm_start requested for " + vmId);
+        Daemon.debugLog(fmt("vm_start requested for %s", vmId));
         if (vmId.isEmpty())
             throw new RequestException("missing vm_id");
         var vms = request.getContext().getVMs();

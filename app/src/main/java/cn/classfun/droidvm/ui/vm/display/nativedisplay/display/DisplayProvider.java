@@ -180,7 +180,7 @@ final class DisplayProvider {
         try {
             var f = new java.io.File(mainView.getContext().getFilesDir(), "native-display-debug.log");
             try (var w = new java.io.FileWriter(f, true)) {
-                w.write(System.currentTimeMillis() + " DisplayProvider: " + msg + "\n");
+                w.write(fmt("%s DisplayProvider: %s\n", System.currentTimeMillis(), msg));
             }
         } catch (Exception ignored) {
         }
@@ -200,10 +200,10 @@ final class DisplayProvider {
                             binder = binderProvider.get();
                         } catch (Exception e) {
                             Log.e(TAG, "binderProvider threw", e);
-                            dbg("binderProvider threw " + e);
+                            dbg(fmt("binderProvider threw %s", e));
                             binder = null;
                         }
-                        dbg("binderProvider -> " + (binder != null ? binder.getClass().getName() : "null"));
+                        dbg(fmt("binderProvider -> %s", (binder != null ? binder.getClass().getName() : "null")));
                         if (binder != null) {
                             final IBinder got = binder;
                             mainHandler.post(() -> onBinderReady(got));
@@ -235,7 +235,7 @@ final class DisplayProvider {
     private void onBinderReady(@NonNull IBinder binder) {
         if (closed) return;
         Log.i(TAG, "got crosvm display binder");
-        dbg("onBinderReady " + binder.getClass().getName());
+        dbg(fmt("onBinderReady %s", binder.getClass().getName()));
         displayService = ICrosvmAndroidDisplayService.Stub.asInterface(binder);
         try {
             binder.linkToDeath(deathRecipient, 0);
@@ -310,7 +310,7 @@ final class DisplayProvider {
     }
 
     private void applyPendingSurface() {
-        dbg("applyPendingSurface service=" + (displayService != null) + " needsSend=" + needsSend);
+        dbg(fmt("applyPendingSurface service=%s needsSend=%s", (displayService != null), needsSend));
         if (displayService == null || !needsSend) return;
         trySendSurface(mainView.getHolder());
     }
@@ -337,7 +337,7 @@ final class DisplayProvider {
             markSent();
         } catch (Exception e) {
             Log.e(TAG, "setSurface failed", e);
-            dbg("setSurface failed " + e);
+            dbg(fmt("setSurface failed %s", e));
         }
     }
 

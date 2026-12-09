@@ -3,6 +3,8 @@
 // Additional permissions apply; see ADDITIONAL-PERMISSIONS in the repository root.
 package cn.classfun.droidvm.display;
 
+import static cn.classfun.droidvm.lib.utils.StringUtils.fmt;
+
 import android.content.Intent;
 import android.os.IBinder;
 import android.util.Log;
@@ -70,17 +72,17 @@ public final class NativeDisplayRootService extends RootService {
             Method waitFor = sm.getMethod("waitForService", String.class);
             Object direct = check.invoke(null, serviceName);
             if (direct instanceof IBinder) {
-                Log.i(TAG, "display service found: " + serviceName);
+                Log.i(TAG, fmt("display service found: %s", serviceName));
                 return (IBinder) direct;
             }
-            Log.i(TAG, "display service not up yet, waiting: " + serviceName);
+            Log.i(TAG, fmt("display service not up yet, waiting: %s", serviceName));
             Object waited = waitFor.invoke(null, serviceName);
             if (waited instanceof IBinder) {
-                Log.i(TAG, "display service appeared: " + serviceName);
+                Log.i(TAG, fmt("display service appeared: %s", serviceName));
                 return (IBinder) waited;
             }
         } catch (Throwable t) {
-            Log.w(TAG, "display service lookup failed: " + t);
+            Log.w(TAG, fmt("display service lookup failed: %s", t));
         }
         return null;
     }

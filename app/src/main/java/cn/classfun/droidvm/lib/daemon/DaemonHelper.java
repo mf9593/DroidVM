@@ -166,7 +166,7 @@ public final class DaemonHelper {
             Log.i(TAG, "Daemon already running in-process, skipping start");
             return true;
         }
-        Log.i(TAG, "Starting daemon in-process (root mode: " + !RunUtils.isNoRootMode() + ")");
+        Log.i(TAG, fmt("Starting daemon in-process (root mode: %s)", !RunUtils.isNoRootMode()));
         cleanupStaleFiles();
         var ok = Daemon.startInProcess(force);
         if (ok) DaemonConnection.getInstance().connect();
@@ -206,7 +206,7 @@ public final class DaemonHelper {
         stopDaemon();
         // Wait for daemon to stop (max 5 seconds)
         for (int i = 0; i < 5 && isDaemonRunning(); i++) {
-            Daemon.debugLog("restartDaemon: waiting for daemon to stop (attempt " + (i + 1) + ")");
+            Daemon.debugLog(fmt("restartDaemon: waiting for daemon to stop (attempt %s)", (i + 1)));
             threadSleepOrKill(1000);
         }
         Daemon.debugLog("restartDaemon: calling startDaemon");
@@ -215,7 +215,7 @@ public final class DaemonHelper {
 
 
     public void asyncStartDaemon() {
-        Daemon.debugLog("asyncStartDaemon called from:\n" + android.util.Log.getStackTraceString(new Exception()));
+        Daemon.debugLog(fmt("asyncStartDaemon called from:\n%s", android.util.Log.getStackTraceString(new Exception())));
         runOnPool(() -> {
             boolean ok = startDaemon();
             mainHandler.post(() -> {
@@ -228,7 +228,7 @@ public final class DaemonHelper {
     }
 
     public void asyncStopDaemon() {
-        Daemon.debugLog("asyncStopDaemon called from:\n" + android.util.Log.getStackTraceString(new Exception()));
+        Daemon.debugLog(fmt("asyncStopDaemon called from:\n%s", android.util.Log.getStackTraceString(new Exception())));
         runOnPool(() -> {
             boolean ok = stopDaemon();
             mainHandler.post(() -> {
@@ -251,7 +251,7 @@ public final class DaemonHelper {
     }
 
     public void asyncRestartDaemon() {
-        Daemon.debugLog("asyncRestartDaemon called from:\n" + android.util.Log.getStackTraceString(new Exception()));
+        Daemon.debugLog(fmt("asyncRestartDaemon called from:\n%s", android.util.Log.getStackTraceString(new Exception())));
         runOnPool(() -> {
             boolean ok = restartDaemon();
             mainHandler.post(() -> {

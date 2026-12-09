@@ -58,7 +58,7 @@ public final class DaemonClient {
     }
 
     public void connect(int port) throws IOException {
-        Daemon.debugLog("DaemonClient.connect: connecting to port " + port);
+        Daemon.debugLog(fmt("DaemonClient.connect: connecting to port %s", port));
         var addr = InetAddress.getByName("127.0.0.1");
         var sockAddr = new InetSocketAddress(addr, port);
         socket = new Socket();

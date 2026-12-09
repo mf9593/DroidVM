@@ -528,9 +528,9 @@ public final class MainSettingsFragment extends MainBaseFragment {
                 switch (which) {
                     case 0: url = GITHUB_REPO_URL; break;
                     case 1: url = GITHUB_UPSTREAM_URL; break;
-                    case 2: url = GITHUB_REPO_URL + "/blob/main/FORK.md"; break;
-                    case 3: url = GITHUB_REPO_URL + "/blob/main/TODO.md"; break;
-                    default: url = GITHUB_REPO_URL + "/blob/main/docs/CHANGELOG.md"; break;
+                    case 2: url = GITHUB_REPO_URL + "/blob/main/FORK.md"; break;   // concat-ok
+                    case 3: url = GITHUB_REPO_URL + "/blob/main/TODO.md"; break;   // concat-ok
+                    default: url = GITHUB_REPO_URL + "/blob/main/docs/CHANGELOG.md"; break;   // concat-ok
                 }
                 startActivity(new Intent(ACTION_VIEW, Uri.parse(url)));
             })
