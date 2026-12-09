@@ -34,3 +34,6 @@ gradlew
 # libvncserver is vendored (app/src/main/cpp/libvncserver): AUTHORS, ChangeLog and
 # its own CI config carry non-ASCII bytes from upstream. Kept as published.
 app/src/main/cpp/libvncserver/*
+
+# Parked (not shipped) translations: see app/src/main/translations/README.md.
+app/src/main/translations/*
