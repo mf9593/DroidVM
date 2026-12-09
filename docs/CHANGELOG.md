@@ -3,6 +3,39 @@
 User-facing changes for this fork. The maintainer keeps the day-by-day engineering
 record (commands, measurements, failed attempts) locally; it is not published here.
 
+## 1.0.0-beta — 2026-12-09
+
+### 中文
+
+- **首个 beta 版本**：版本号改为 `1.0.0-beta`（versionCode 10002，可直接覆盖安装 1.0.1），
+  基于本地最新提交构建并发布为 GitHub 预发布。
+- **Gunyah 启动诊断**：启动日志出现 `MEM_ACCEPT (error 0x15)` 时，退出对话框和首页卡片
+  显示具体错误与退出码，并说明软重启无效、必须整机重启；VM 成功 SHIM hand-off 后自动
+  清除旧的警告，正常进入桌面不再显示“需要整机重启”。
+- **优雅停止**：优先发送 crosvm `Exit`，最多再发一次 SIGTERM；10 秒后只报告卡在 D
+  状态的 crosvm，不再反复强杀。停止超时会给出首页提示。
+- **日志复制**：日志页标题栏新增“复制”，把当前屏幕上显示的行复制到剪贴板。
+- **指针与显示**：本地指针 20dp；TABLET 绝对、MOUSE 触摸板相对、TOUCH 不显示；
+  修复 DisplayProvider 关闭后收到迟到回调导致的崩溃。
+- **设置说明**：Root 与大页改成白话，明确软重启和整机重启的区别；临时 root 的大页提示
+  只在 VM 真正使用 LEND 时出现。
+
+### English
+
+- **First beta**: the version is now `1.0.0-beta` (versionCode 10002, so it installs over
+  1.0.1) and is built from the latest local commit and published as a GitHub pre-release.
+- **Gunyah start diagnosis**: when stderr contains `MEM_ACCEPT (error 0x15)`, the exit dialog
+  and the home card show the exact error and exit code and explain that a soft reboot is not
+  enough. A successful SHIM hand-off clears the stale warning automatically, so a VM that
+  reaches the desktop no longer shows the full-reboot card.
+- **Graceful stop**: send crosvm `Exit` first and at most one SIGTERM; after 10 s only report a
+  crosvm stuck in D state instead of killing it repeatedly. A stop timeout raises a home hint.
+- **Log copy**: the log viewer toolbar can copy the lines currently on screen to the clipboard.
+- **Pointer and display**: 20dp local pointer; TABLET absolute, MOUSE relative touchpad, TOUCH
+  hidden; fixed a DisplayProvider crash from a late callback after the page closed.
+- **Settings wording**: Root and huge pages now explain the difference between a soft reboot and
+  a full reboot; the temporary-root huge-page warning appears only when a VM really uses LEND.
+
 ## 1.0.1 — 2026-11-25
 
 ### 中文

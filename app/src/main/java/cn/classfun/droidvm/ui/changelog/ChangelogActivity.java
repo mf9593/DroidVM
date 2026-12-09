@@ -37,6 +37,7 @@ public final class ChangelogActivity extends AppCompatActivity {
      * translation file.
      */
     private static final int[][] ENTRIES = {
+        {R.string.changelog_2026_12_09_title, R.string.changelog_2026_12_09_body},
         {R.string.changelog_2026_12_06_title, R.string.changelog_2026_12_06_body},
         {R.string.changelog_2026_12_05_title, R.string.changelog_2026_12_05_body},
         {R.string.changelog_2026_12_04_title, R.string.changelog_2026_12_04_body},

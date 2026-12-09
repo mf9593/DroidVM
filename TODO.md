@@ -68,9 +68,10 @@ menus describe what the upstream project aims at. Do not remove them without a r
       by the prebuilt pipeline; do not commit a hand-built tar.
 - [ ] Add the release signing key as the `APP_SIGN_KEY_JKS` secret (see
       `.github/workflows/release.yml`); do not commit a keystore.
-- [ ] Publish the first release: tag `v1.0.1` for users still on 1.0.0. This build is
-      `1.0.1` / `10001`; the next update is `v1.0.2`. `VersionCheck` parses
-      `major.minor.patch` into the `10000/100/1` scheme.
+- [x] Publish the first release: tag `v1.0.1` with the `1.0.1` / `10001` build.
+- [ ] Publish the beta: tag `v1.0.0-beta` with the `1.0.0-beta` / `10002` build, replacing the
+      old 1.0.x release. `VersionCheck` parses only `major.minor.patch` (so the beta tag maps
+      to 10000); teach it prerelease ordering before relying on in-app update prompts.
 - [ ] Decide whether the fork keeps the upstream `api.classfun.cn` services for non-update
       features; currently only the update check moved to GitHub.
 - [ ] Add a short "Fork" section to the GitHub repository description and pin `FORK.md`.
@@ -95,8 +96,9 @@ menus describe what the upstream project aims at. Do not remove them without a r
 - **本机已知问题**：Windows 3D 卡在 guest 驱动（自带驱动不 `SET_SCANOUT`，build-43
   蓝屏 0x124）；Gunyah `GH-SHIM` 在反复启停后会 `MEM_ACCEPT 0x15` 或 `reclaim_throttle`，
   空闲内存足够也可能卡，完整重启可清 RM（软重启不行）；压缩 qcow2 **已验证可启动 Windows 11 桌面**；ISO/UEFI 已实测固件优先启动 CD；编辑器仍无启动顺序选择。
-- **开源/发布待办**：创建公开仓库 `mf9593/DroidVM`（或改 `Constants` 里的 owner/repo）、
-  推送文档、配置 `APP_SIGN_KEY_JKS`、打 tag 并附 APK（本构建是 `1.0.1`/`10001`，下一个
-  更新用 `v1.0.2`）、同步 `docs/CHANGELOG.md` 与 App 内更新日志。
+- **开源/发布待办**：公开仓库 `mf9593/DroidVM` 已创建；下一步打 tag `v1.0.0-beta`
+  并附 APK（本构建是 `1.0.0-beta`/`10002`，替换旧的 1.0.x 发布）。更新检查只解析
+  `major.minor.patch`，beta 标签会算成 10000，依赖 App 内更新提示前要先补预发布排序；
+  每次发布同步 `docs/CHANGELOG.md` 与 App 内更新日志。
 - **更新检查**：只读公开仓库的 GitHub Releases；404（没有 release）视为“无更新”，
   私有仓库和限流会失败；release body 原样显示，不渲染 Markdown。

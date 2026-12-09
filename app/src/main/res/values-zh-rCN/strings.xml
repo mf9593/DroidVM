@@ -1699,7 +1699,9 @@
     <string name="settings_changelog_title">更新日志</string>
     <string name="settings_changelog_summary">最近几天的 DroidVM 改动</string>
     <string name="changelog_title">更新日志</string>
-    <string name="changelog_version">DroidVM v%1$s \u00b7 本地构建</string>
+    <string name="changelog_version">DroidVM v%1$s</string>
+    <string name="changelog_2026_12_09_title">2026-12-09 \u00b7 1.0.0-beta：停止、日志与 Gunyah 提示</string>
+    <string name="changelog_2026_12_09_body">\u2022 首个 beta 版本：版本号改为 1.0.0-beta，基于本地最新提交构建。\n\u2022 Gunyah 启动失败更容易看懂：日志出现 MEM_ACCEPT (error 0x15) 时，退出对话框和首页卡片显示具体错误与退出码，并说明软重启无效、需要整机重启。\n\u2022 SHIM hand-off 成功后自动清除旧的 Gunyah 警告，VM 正常进入桌面后不再显示“整机重启”卡片。\n\u2022 停止 VM 改为优雅退出：先发 Exit，最多再发一次 SIGTERM；10 秒后只报告 crosvm 卡在 D 状态，不再反复强杀。\n\u2022 日志页标题栏新增“复制”，可把当前屏幕上的日志复制到剪贴板。\n\u2022 设置里的更新日志和开源信息已同步到本次发布。</string>
     <string name="changelog_2026_12_06_title">2026-12-06 \u00b7 Gunyah 诊断与提示</string>
     <string name="changelog_2026_12_06_body">\u2022 新增 Gunyah 残留状态识别：启动日志出现 MEM_ACCEPT (error 0x15) 时，退出对话框和首页卡片都会提示“软重启无效，需整机重启”。\n\u2022 首页卡片显示具体错误和退出码：错误：MEM_ACCEPT (error 0x15) · 退出码 1；整机重启后自动消失，点卡片可手动隐藏。\n\u2022 停止 VM 超时且 crosvm 卡在 D 状态时，首页提示整机重启；停止流程只发一次 SIGTERM，不再反复强杀。\n\u2022 SHIM hand-off 成功后自动清除旧的 Gunyah 警告，VM 正常进入桌面时不再显示“整机重启”。\n\u2022 设置 → Root 与大页 改成白话：软重启只重启 Android 界面并重载大页模块，解决“大页池没准备好”；Gunyah 残留必须整机重启。\n\u2022 临时 root 的大页提示只在 VM 真正使用 LEND 大页时出现；SHIM 模式首页不再显示“大页池未加载”。\n\u2022 源码包与 git bundle 更新到本地最新提交。</string>
     <string name="changelog_2026_12_05_title">2026-12-05 \u00b7 原生显示、光标与 Windows 驱动</string>
@@ -1712,7 +1714,7 @@
     <string name="changelog_2026_11_23_body">\u2022 修复 Gunyah 内核模块不自动加载：启动前按 KMI 自动 insmod gunyah_host_share，避免 /dev/gunyah_share 缺失导致黑屏。\n\u2022 网络 helper 改走 su：解决 SELinux 拒绝 app uid 执行导致的 setupTaps failed，网络可正常启动。\n\u2022 修复 vulkan-system / vulkan-turnip 等连字符枚举解析，gfxstream 不再 SIGABRT。\n\u2022 启动失败时不再提前打开显示页，避免黑屏 Surface /“重连失败”。\n\u2022 大页预检尊重 hugepages=false，不再误报“大页内存不足”。</string>
     <string name="changelog_2026_11_22_title">2026-11-22 \u00b7 Win11 启动与 VNC</string>
     <string name="changelog_2026_11_22_body">\u2022 2048 MB Gunyah Win11 启动修复：启动前释放 gh_hugepage_reserve 池，避免不可移动页让 pin_user_pages_fast 卡在 compaction。\n\u2022 VNC 控制台改为直连 5909，不再等待 daemon 的 vm_vnc_info，显示恢复。\n\u2022 simplefb + VNC 绕过 virtio-gpu ResourceAttachBacking: EINVAL。\n\u2022 libtermux.so 改为 16 KB 页对齐，修复 Android 15+ 安装提示。</string>
-    <string name="changelog_footer">更新日志：docs/CHANGELOG.md\n本地构建：v1.0.1（未推送 GitHub）\n源码包：Download/DroidVM-src-2026-12-06.tar.gz\nGit bundle：Download/DroidVM-git-2026-12-06.bundle\n上游：https://github.com/Droid-VM/DroidVM\n本分支：https://github.com/mf9593/DroidVM\n未完成 / 已知问题：TODO.md\n许可证：GPL-3.0-or-later + Additional Permissions</string>
+    <string name="changelog_footer">更新日志：docs/CHANGELOG.md\n本次发布：GitHub 上的 v1.0.0-beta\n源码包：Download/DroidVM-src-2026-12-09-v1.0.0-beta.tar.gz\n上游：https://github.com/Droid-VM/DroidVM\n本分支：https://github.com/mf9593/DroidVM\n未完成 / 已知问题：TODO.md\n许可证：GPL-3.0-or-later + Additional Permissions</string>
     <string name="settings_open_source_title">开源信息</string>
     <string name="settings_open_source_summary">上游、修改记录、源码包与未完成事项</string>
     <string name="settings_open_source_repo">本分支 GitHub</string>
@@ -1720,8 +1722,8 @@
     <string name="settings_open_source_changes">修改记录（FORK.md）</string>
     <string name="settings_open_source_todo">未完成 / 已知问题（TODO.md）</string>
     <string name="settings_open_source_changelog">更新日志（docs/CHANGELOG.md）</string>
-    <string name="settings_open_source_build">本地构建与源码包</string>
-    <string name="settings_open_source_build_message">版本：%1$s（本地构建）\n源码包：/sdcard/Download/DroidVM-src-2026-12-06.tar.gz\nGit bundle：/sdcard/Download/DroidVM-git-2026-12-06.bundle\nAPK：/sdcard/Download/DroidVM-1.0.1-2026-12-06-gunyahMsg.apk\n\n许可证：GPL-3.0-or-later + Additional Permissions\n上游：https://github.com/Droid-VM/DroidVM\n本分支：https://github.com/mf9593/DroidVM\n说明：本机构建包含 2026-12-06 的本地提交，尚未推送 GitHub。</string>
+    <string name="settings_open_source_build">构建与源码包</string>
+    <string name="settings_open_source_build_message">版本：%1$s\nAPK：/sdcard/Download/DroidVM-1.0.0-beta-2026-12-09.apk\n源码包：/sdcard/Download/DroidVM-src-2026-12-09-v1.0.0-beta.tar.gz\n\n许可证：GPL-3.0-or-later + Additional Permissions\n上游：https://github.com/Droid-VM/DroidVM\n本分支：https://github.com/mf9593/DroidVM\n发布页：https://github.com/mf9593/DroidVM/releases/tag/v1.0.0-beta\n说明：%1$s 是基于本地最新提交构建的 GitHub 预发布版本。</string>
     <string name="home_runtime_title">运行环境</string>
     <string name="home_runtime_root">ROOT</string>
     <string name="home_runtime_virtualization">虚拟化</string>

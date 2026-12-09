@@ -51,7 +51,7 @@ ANDROID_HOME=/path/to/android-sdk \
 ./gradlew assembleRelease
 ```
 
-The release version is pinned in `app/build.gradle.kts` (`1.0.1` / `10001`). The APK is
+The release version is pinned in `app/build.gradle.kts` (`1.0.0-beta` / `10002`). The APK is
 written under `app/build/outputs/apk/release/` unless `DROIDVM_BUILD_DIR` is set.
 
 ## 中文
@@ -98,5 +98,5 @@ ANDROID_HOME=/path/to/android-sdk \
 ./gradlew assembleRelease
 ```
 
-release 版本在 `app/build.gradle.kts` 固定（`1.0.1` / `10001`）。未设置
+release 版本在 `app/build.gradle.kts` 固定（`1.0.0-beta` / `10002`）。未设置
 `DROIDVM_BUILD_DIR` 时 APK 输出到 `app/build/outputs/apk/release/`。

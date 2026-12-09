@@ -47,11 +47,12 @@ val gitShortSha = runGit("rev-parse", "--short", "HEAD")
 val gitDescribe = (runGitOrNull("describe", "--long", "--tags", "--exclude=dev")
     ?: "0.0.0-$gitCommitCount-g$gitShortSha")
     .removePrefix("v").removePrefix("V")
-// Release version pinned for the 1.0.0 build. The git-derived values above are kept
+// Release version pinned for the beta build. The git-derived values above are kept
 // so the commit this APK came from remains visible in the build log, but the store
-// version must not move on every commit once a release line exists.
-val generatedVersionName: String = "1.0.1"
-val generatedVersionCode: Int = 10001
+// version must not move on every commit once a release line exists. The code stays
+// above 1.0.1 (10001) so this APK installs over an existing 1.0.1 install.
+val generatedVersionName: String = "1.0.0-beta"
+val generatedVersionCode: Int = 10002
 
 println("Version name: $generatedVersionName")
 println("Version code: $generatedVersionCode")

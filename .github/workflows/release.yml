@@ -97,3 +97,16 @@ jobs:
           draft: false
           prerelease: ${{ contains(github.ref_name, '-') }}
           files: release/*.apk
+
+      # One-time migration for the 1.0.0-beta release: the old 1.0.x release and tag must not
+      # stay visible next to the beta. Run after the new release exists, so a failure here
+      # cannot leave the repository without a release. Remove this step once it has run.
+      - name: Remove superseded 1.0.x releases
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          for tag in v1.0.0 1.0.0 v1.0.1 1.0.1; do
+            gh release delete "$tag" --yes --cleanup-tag || true
+          done
