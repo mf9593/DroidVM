@@ -16,7 +16,9 @@
         <item name="android:windowLightNavigationBar">false</item>
     </style>
 
-    <style name="Theme.DroidVM.NoActionBar.Dark" />
+    <!-- Theme.DroidVM.NoActionBar.Dark is deliberately not overridden here: it is already a
+         real Material3 dark theme, and a night-only copy would drop its white toolbar icons
+         (colorControlNormal) and bring the grey ones back after dark mode. -->
 
     <style name="Theme.DroidVM.Splash" parent="Theme.DroidVM.NoActionBar">
         <item name="android:windowBackground">?attr/colorPrimary</item>

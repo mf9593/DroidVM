@@ -16,6 +16,9 @@ import static cn.classfun.droidvm.lib.utils.StringUtils.fmt;
 import static cn.classfun.droidvm.lib.utils.StringUtils.getEditText;
 import static cn.classfun.droidvm.lib.utils.ThreadUtils.runOnPool;
 
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Context;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.graphics.PorterDuff;
@@ -25,6 +28,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
 import android.view.MenuItem;
+import android.view.View;
 import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
@@ -107,6 +111,18 @@ public final class VMConsoleActivity extends AppCompatActivity {
         toolbar = findViewById(R.id.toolbar);
         updateTitle();
         toolbar.setNavigationOnClickListener(v -> finish());
+        // Copy sits next to the overflow button: the terminal's history is its own buffer, so
+        // this copies what the console currently holds (respecting an active filter) instead of
+        // re-reading the log file the way Save/Share do.
+        var copy = toolbar.getMenu().add(0, View.generateViewId(), 0, R.string.logs_copy);
+        copy.setIcon(R.drawable.ic_content_copy);
+        copy.setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS);
+        copy.setIconTintList(ColorStateList.valueOf(Color.WHITE));
+        copy.setIconTintMode(PorterDuff.Mode.SRC_IN);
+        copy.setOnMenuItemClickListener(mi -> {
+            copyConsoleLog();
+            return true;
+        });
         var item = setupToolbarMenu(toolbar, R.menu.menu_vm_console, this::onMenuItemClicked);
         item.setIconTintList(ColorStateList.valueOf(Color.WHITE));
         item.setIconTintMode(PorterDuff.Mode.SRC_IN);
@@ -239,6 +255,27 @@ public final class VMConsoleActivity extends AppCompatActivity {
     protected void onDestroy() {
         super.onDestroy();
         stopSession();
+    }
+
+    /** Copies the terminal buffer (scrollback plus the visible screen) as it is shown now. */
+    private void copyConsoleLog() {
+        var text = "";
+        if (terminalSession != null) {
+            var emulator = terminalSession.getEmulator();
+            if (emulator != null) {
+                var screen = emulator.getScreen();
+                if (screen != null) text = screen.getTranscriptText();
+            }
+        }
+        text = text.stripTrailing();
+        if (text.isBlank()) {
+            Toast.makeText(this, R.string.logs_copy_empty, LENGTH_SHORT).show();
+            return;
+        }
+        var clipboard = (ClipboardManager) requireNonNull(
+            getSystemService(Context.CLIPBOARD_SERVICE));
+        clipboard.setPrimaryClip(ClipData.newPlainText(getString(R.string.logs_title), text));
+        Toast.makeText(this, R.string.logs_copy_success, LENGTH_SHORT).show();
     }
 
     private void saveLogToFile() {

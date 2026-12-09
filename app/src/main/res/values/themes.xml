@@ -17,11 +17,20 @@
         <item name="android:windowLightNavigationBar">true</item>
     </style>
 
-    <style name="Theme.DroidVM.NoActionBar.Dark">
+    <!-- Screens that are black by construction (VM console, native display, disk/agent
+         operation). They must be a real dark Material theme, not a DayNight one with black
+         system bars: in light mode the inherited colorControlNormal is #49454F, which drew the
+         toolbar's back arrow and menu icons almost invisibly on the black background. The
+         controls on these pages are white on purpose, so pin the icon colour to white rather
+         than to colorOnSurfaceVariant (a grey that reads as "disabled" next to the white
+         title). -->
+    <style name="Theme.DroidVM.NoActionBar.Dark" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.DroidVM.AlertDialog</item>
         <item name="android:statusBarColor">@android:color/black</item>
         <item name="android:navigationBarColor">@android:color/black</item>
         <item name="android:windowLightStatusBar">false</item>
         <item name="android:windowLightNavigationBar">false</item>
+        <item name="colorControlNormal">@android:color/white</item>
     </style>
 
     <!-- The VNC console is a dark surface by construction (black video, dark status row).
@@ -35,6 +44,10 @@
         <item name="android:navigationBarColor">@color/vnc_status_bar_background</item>
         <item name="android:windowLightStatusBar">false</item>
         <item name="android:windowLightNavigationBar">false</item>
+        <!-- Toolbar icons: white, matching the white title. Material's default is
+             colorOnSurfaceVariant (#CAC4D0), which looks grey/disabled on the near-black
+             toolbar. -->
+        <item name="colorControlNormal">@android:color/white</item>
     </style>
 
     <style name="Theme.DroidVM.Splash" parent="Theme.DroidVM.NoActionBar">

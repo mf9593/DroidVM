@@ -3,6 +3,35 @@
 User-facing changes for this fork. The maintainer keeps the day-by-day engineering
 record (commands, measurements, failed attempts) locally; it is not published here.
 
+## 未发布
+
+### 中文
+
+- **首页「2MB 块」**：运行环境卡新增一行，显示当前有多少空闲内存是 2 MB 连续块，
+  以及本机 Gunyah 虚拟机需要的目标值。不足时只有「可用 X」这个数值标红，并提示
+  此时不建议启动虚拟机——碎片化会让启动卡在黑屏后面，只有整机重启能拼回连续块。
+- **启动前碎片预检**：Gunyah 虚拟机启动前检查 2 MB 连续块是否够整块内存；不够时先
+  尝试一次缓存回收，仍不够就弹出说明并提供「仍要启动」，不再直接卡在黑屏。
+- **虚拟机控制台复制**：控制台标题栏新增「复制」，把终端当前的滚动内容（含当前筛选）
+  复制到剪贴板。
+- **深色页面图标**：控制台、原生显示、磁盘/Agent 操作页的标题栏改用真正的 Material3
+  深色主题，返回箭头和菜单图标固定为白色，不再在浅色模式下几乎看不见。
+
+### English
+
+- **2 MB blocks on the home card**: the runtime card now shows how much free RAM sits in
+  2 MB blocks next to the target its Gunyah VM needs. When it is short, only the available
+  figure turns red and a hint says starting the VM is not recommended — fragmentation stalls
+  the start behind a black screen, and only a full reboot puts the blocks back together.
+- **Pre-start fragmentation check**: a Gunyah start now checks 2 MB blocks against the whole
+  guest RAM first; if it is short, it tries one reclaim pass and then explains the problem
+  with a "Start anyway" button instead of stalling on a black screen.
+- **VM console copy**: the console toolbar can copy the terminal's current contents
+  (respecting an active filter) to the clipboard.
+- **Dark-page icons**: the console, native display and disk/agent operation toolbars now use
+  a real Material3 dark theme with white back and menu icons, instead of inheriting light-mode
+  control colours that made them nearly invisible.
+
 ## 1.0.0-beta — 2026-12-09
 
 ### 中文
